@@ -1,0 +1,20 @@
+// Illustrations exported from the NeuroTrack Figma file.
+export const img = {
+  brainLifting: require('../../assets/illustrations/brain-lifting.png'),
+  phoneTest: require('../../assets/illustrations/phone-test.png'),
+  grandmaProgress: require('../../assets/illustrations/grandma-progress.png'),
+  shield: require('../../assets/illustrations/shield.png'),
+  grandmaAllSet: require('../../assets/illustrations/grandma-allset.png'),
+  grandmaThumbs: require('../../assets/illustrations/grandma-thumbs.png'),
+  grandmaAvatar: require('../../assets/illustrations/grandma-avatar.png'),
+  brainReading: require('../../assets/illustrations/brain-reading.png'),
+  brainCheer: require('../../assets/illustrations/brain-cheer.png'),
+  brainMic: require('../../assets/illustrations/brain-mic.png'),
+  brainHappy: require('../../assets/illustrations/brain-happy.png'),
+  homeAvatar: require('../../assets/illustrations/home-avatar.png'),
+  clipboardBrain: require('../../assets/illustrations/clipboard-brain.png'),
+  logoMark: require('../../assets/illustrations/logo-mark.png'),
+  splashBrain: require('../../assets/illustrations/splash-brain.png'),
+  splashWordmark: require('../../assets/illustrations/splash-wordmark.png'),
+  landscape: require('../../assets/illustrations/landscape.png'),
+};

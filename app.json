@@ -1,25 +1,35 @@
 {
   "expo": {
-    "name": "nt",
-    "slug": "nt",
+    "name": "NeuroTrack",
+    "slug": "neurotrack",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "neurotrack",
+    "owner": "upyas-team",
+    "backgroundColor": "#EEF1FF",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.neurotrack.app",
+      "infoPlist": { "NSMicrophoneUsageDescription": "NeuroTrack uses the microphone to record your answers during the Talk Test." }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.neurotrack.app",
+      "permissions": ["android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS"]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "web": { "favicon": "./assets/favicon.png" },
+    "plugins": [
+      ["expo-audio", { "microphonePermission": "NeuroTrack uses the microphone to record your answers during the Talk Test." }],
+      ["expo-splash-screen", { "image": "./assets/illustrations/splash-brain.png", "imageWidth": 144, "resizeMode": "contain", "backgroundColor": "#EEF1FF" }]
+    ],
+    "extra": { "eas": { "projectId": "b35ecf9a-e5b5-42b7-a410-2c226d2129a4" } }
   }
 }
