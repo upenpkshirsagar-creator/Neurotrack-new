@@ -55,7 +55,7 @@ function Row({ icon, tint, soft, label, sub, value, onPress, danger, last, chevr
 }
 
 export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
-  const { user, memoryResults, speechResults, signOut, resetHistory } = useApp();
+  const { user, memoryResults, speechResults, signOut, resetAll } = useApp();
   const { t, lang, setLang } = useT();
   const ask = useConfirm();
   const [stats, setStats] = useState<GameStats>({});
@@ -86,10 +86,9 @@ export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
   const reset = () => ask(
     { title: t('prof.resetTitle'), message: t('prof.resetMsg'), confirmText: t('prof.reset'), cancelText: t('prof.cancel'), destructive: true },
     async () => {
-      await clearGameHistory();
-      resetHistory();
-      load();
-      flash(t('prof.resetDone'));
+      await Promise.all([clearGameHistory(), resetTutorials()]);
+      resetAll();
+      toStart();
     },
   );
 
@@ -119,16 +118,6 @@ export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
                 </View>
               </View>
             </View>
-            {isGuest && (
-              <Pressable onPress={() => navigation.navigate('SaveProgress')} style={({ pressed }) => [styles.save, pressed && { opacity: 0.85 }]} accessibilityRole="button">
-                <Ionicons name="cloud-upload-outline" size={18} color={colors.primary} />
-                <View style={{ flex: 1, marginLeft: 10 }}>
-                  <Text style={styles.saveTitle}>{t('prof.save')}</Text>
-                  <Text style={styles.saveSub}>{t('prof.guestHint')}</Text>
-                </View>
-                <Ionicons name="arrow-forward" size={18} color={colors.primary} />
-              </Pressable>
-            )}
           </LinearGradient>
         </FadeIn>
 
@@ -224,9 +213,6 @@ const styles = StyleSheet.create({
   name: { color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 },
   badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, marginTop: 6 },
   badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  save: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: radius.lg, padding: 12, marginTop: 16 },
-  saveTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
-  saveSub: { fontSize: 12, color: colors.muted, marginTop: 1 },
   sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: 22, marginBottom: 10, marginLeft: 4 },
   statRow: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, backgroundColor: '#fff', borderRadius: radius.lg, padding: 12, borderWidth: 1, borderColor: colors.border, ...shadow },
