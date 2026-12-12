@@ -4,8 +4,6 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { colors } from '../theme';
 import BrainMark from '../components/BrainMark';
-import GoldBrain from '../components/GoldBrain';
-import { View } from 'react-native';
 import { useT } from '../i18n';
 import type { RootStackParamList, TabParamList } from './types';
 
@@ -50,14 +48,10 @@ const WordSearchGame = withTutorial('wordsearch', WordSearchGameScreen);
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
-const TAB_ICONS: Record<keyof TabParamList, (color: string, size: number, focused: boolean) => React.ReactNode> = {
+const TAB_ICONS: Record<keyof TabParamList, (color: string, size: number) => React.ReactNode> = {
   Home: (c, s) => <Ionicons name="home-outline" size={s} color={c} />,
   Insights: (c, s) => <MaterialCommunityIcons name="chart-line-variant" size={s} color={c} />,
-  Test: (c, s, focused) => (focused ? (
-    <View style={{ width: s + 18, height: s + 10, borderRadius: (s + 10) / 2, backgroundColor: '#FFF4CC', alignItems: 'center', justifyContent: 'center' }}>
-      <GoldBrain size={s + 2} sparkles={false} />
-    </View>
-  ) : <BrainMark size={s + 2} color={c} />),
+  Test: (c, s) => <BrainMark size={s + 2} color={c} />,
   Profile: (c, s) => <Ionicons name="person-outline" size={s} color={c} />,
 };
 
@@ -72,7 +66,7 @@ function MainTabs() {
         tabBarInactiveTintColor: '#98A2B3',
         tabBarLabelStyle: { fontSize: 12 },
         tabBarStyle: { borderTopColor: '#EEF0F4', minHeight: 64, paddingTop: 6 },
-        tabBarIcon: ({ color, size, focused }) => TAB_ICONS[route.name](color, size, focused),
+        tabBarIcon: ({ color, size }) => TAB_ICONS[route.name](color, size),
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: t('tab.home') }} />

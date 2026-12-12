@@ -57,12 +57,7 @@ function WorkoutRing({ done, total, size = 200 }: { done: number; total: number;
         ))}
       </Svg>
       <Animated.View style={{ transform: [{ scale: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] }) }] }}>
-        <BrainBadge size={inner} gold />
-        {done >= total && (
-          <View style={styles.doneBadge}>
-            <Ionicons name="trophy" size={18} color="#F5B400" />
-          </View>
-        )}
+        <BrainBadge size={inner} trophy={done >= total} />
       </Animated.View>
     </View>
   );
@@ -258,7 +253,6 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
 }
 
 const styles = StyleSheet.create({
-  doneBadge: { position: 'absolute', right: 4, bottom: 4, width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFF7DB', borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   scroll: { paddingHorizontal: 16, paddingBottom: 28, maxWidth: 520, width: '100%', alignSelf: 'center' },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 64 },
   chip: { ...CARD, flexDirection: 'row', alignItems: 'center', borderRadius: 22, paddingLeft: 5, paddingRight: 12, height: 42, shadowOpacity: 0.06 },
