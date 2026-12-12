@@ -1,6 +1,7 @@
 import React from 'react';
+import BrainMark from './BrainMark';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 
 export const GAME_BG: Record<string, string> = {
   pattern: '#2563F5', colorclash: '#FF6A4D', echo: '#15B79E', numberorder: '#F5A00B',
@@ -38,7 +39,7 @@ export default function GameIcon({ id, size = 64 }: { id: string; size?: number 
       </View>
     );
   } else if (id === 'memorytest') {
-    inner = <MaterialCommunityIcons name="brain" size={32 * s} color="#fff" />;
+    inner = <BrainMark size={34 * s} />;
   } else if (id === 'talk') {
     inner = <Ionicons name="mic" size={30 * s} color="#fff" />;
   }

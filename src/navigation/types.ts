@@ -2,6 +2,9 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+/** `tutorial: true` replays the how-to-play walkthrough before the game. */
+export type GameParams = { tutorial?: boolean } | undefined;
+
 export type TabParamList = {
   Home: undefined;
   Insights: undefined;
@@ -19,15 +22,17 @@ export type RootStackParamList = {
   Welcome: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Streak: undefined;
-  MemoryTest: undefined;
+  MemoryTest: GameParams;
   PatternIntro: undefined;
-  PatternGame: undefined;
+  PatternGame: GameParams;
   ColorClashIntro: undefined;
-  ColorClashGame: undefined;
+  ColorClashGame: GameParams;
   NumberOrderIntro: undefined;
-  NumberOrderGame: undefined;
+  NumberOrderGame: GameParams;
   EchoIntro: undefined;
-  EchoGame: undefined;
+  EchoGame: GameParams;
+  WordSearchIntro: undefined;
+  WordSearchGame: GameParams;
   GameDetail: { id: string };
   SpeechIntro: undefined;
   MicPermission: undefined;
@@ -36,7 +41,7 @@ export type RootStackParamList = {
   ComingSoon: { title: string };
 };
 
-export type GameRoute = 'PatternIntro' | 'ColorClashIntro' | 'NumberOrderIntro' | 'EchoIntro' | 'MemoryTest' | 'SpeechIntro';
+export type GameRoute = 'PatternIntro' | 'ColorClashIntro' | 'NumberOrderIntro' | 'EchoIntro' | 'WordSearchIntro' | 'MemoryTest' | 'SpeechIntro';
 
 export type RootProps<T extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, T>;
 

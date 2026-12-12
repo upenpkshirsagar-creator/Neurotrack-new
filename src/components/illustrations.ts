@@ -16,5 +16,6 @@ export const img = {
   logoMark: require('../../assets/illustrations/logo-mark.png'),
   splashBrain: require('../../assets/illustrations/splash-brain.png'),
   splashWordmark: require('../../assets/illustrations/splash-wordmark.png'),
+  brainOutline: require('../../assets/illustrations/brain-outline.png'),
   landscape: require('../../assets/illustrations/landscape.png'),
 };

@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { Button, FadeIn, Header, Screen } from './ui';
 import { GameStat, loadGameStats } from '../data/gameStats';
@@ -10,10 +11,10 @@ export type IntroStep = { title: string; sub: string };
 
 /** Shared intro layout for every brain game: hero, steps, personal stats and the CTA. */
 export default function GameIntro({
-  gameId, heroColor, hero, pill, pillBg, pillFg, title, desc, steps, meta, onBack, onStart,
+  gameId, heroColor, hero, pill, pillBg, pillFg, title, desc, steps, meta, onBack, onStart, onHowTo,
 }: {
   gameId: string; heroColor: string; hero: React.ReactNode; pill: string; pillBg: string; pillFg: string;
-  title: string; desc: string; steps: IntroStep[]; meta: string; onBack: () => void; onStart: () => void;
+  title: string; desc: string; steps: IntroStep[]; meta: string; onBack: () => void; onStart: () => void; onHowTo?: () => void;
 }) {
   const { t } = useT();
   const [stat, setStat] = useState<GameStat | null>(null);
@@ -23,7 +24,16 @@ export default function GameIntro({
 
   return (
     <Screen edges={['top', 'bottom']} style={{ paddingHorizontal: 16 }} padded={false}>
-      <Header title={t('c.brainGame')} onBack={onBack} />
+      <Header
+        title={t('c.brainGame')}
+        onBack={onBack}
+        right={onHowTo ? (
+          <Pressable onPress={onHowTo} hitSlop={10} style={styles.howTo} accessibilityRole="button">
+            <Ionicons name="help-circle-outline" size={17} color={P.indigo} />
+            <Text style={styles.howToText}>{t('tut.howTo')}</Text>
+          </Pressable>
+        ) : undefined}
+      />
       <FadeIn from={10}>
         <View style={[styles.hero, { backgroundColor: heroColor }]}>
           <View style={styles.blobA} />
@@ -80,6 +90,8 @@ export default function GameIntro({
 }
 
 const styles = StyleSheet.create({
+  howTo: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#EFEDFF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  howToText: { color: P.indigo, fontSize: 13, fontWeight: '700', marginLeft: 4 },
   hero: { height: 200, borderRadius: 24, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginTop: 4 },
   blobA: { position: 'absolute', left: -40, top: -50, width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.09)' },
   blobB: { position: 'absolute', right: -50, bottom: -60, width: 190, height: 190, borderRadius: 95, backgroundColor: 'rgba(255,255,255,0.09)' },

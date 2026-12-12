@@ -271,7 +271,7 @@ export default function OnboardingScreen({ navigation }: RootProps<'Onboarding'>
 
   const start = () => {
     continueAsGuest();
-    navigation.reset({ index: 1, routes: [{ name: 'Main' }, { name: 'MemoryTest' }] });
+    navigation.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'Home' } }] });
   };
 
   const next = () => (last ? start() : goTo(index + 1));

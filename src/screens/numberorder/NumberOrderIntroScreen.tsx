@@ -34,6 +34,7 @@ export default function NumberOrderIntroScreen({ navigation }: RootProps<'Number
       meta={t('no.meta')}
       onBack={() => navigation.goBack()}
       onStart={() => navigation.replace('NumberOrderGame')}
+      onHowTo={() => navigation.replace('NumberOrderGame', { tutorial: true })}
     />
   );
 }

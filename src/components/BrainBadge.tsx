@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import BrainMark from './BrainMark';
 import { colors } from '../theme';
 
 /** The blue gradient brain circle used on the Home dashboard. */
@@ -15,7 +16,7 @@ export default function BrainBadge({ size, trophy, style }: { size: number; trop
     >
       {trophy
         ? <Ionicons name="trophy" size={size * 0.45} color="#FFD34D" />
-        : <MaterialCommunityIcons name="brain" size={size * 0.5} color="#fff" />}
+        : <BrainMark size={size * 0.56} />}
     </LinearGradient>
   );
 }

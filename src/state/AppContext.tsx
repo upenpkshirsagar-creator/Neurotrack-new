@@ -15,6 +15,7 @@ type Ctx = State & {
   continueAsGuest: () => void;
   addMemoryResult: (r: MemoryResult) => void;
   addSpeechResult: (r: SpeechResult) => void;
+  resetHistory: () => void;
   signOut: () => void;
   resetAll: () => void;
 };
@@ -49,13 +50,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addSpeechResult = useCallback((r: SpeechResult) => setState((s) => ({ ...s, speechResults: [...s.speechResults, r] })), []);
   const signOut = useCallback(() => setState((s) => ({ ...s, user: null })), []);
   const resetAll = useCallback(() => setState(INITIAL), []);
+  const resetHistory = useCallback(() => setState((s) => ({ ...s, memoryResults: [], speechResults: [] })), []);
 
   const insights = useMemo(() => computeInsights(state.memoryResults, state.speechResults), [state.memoryResults, state.speechResults]);
 
   const value = useMemo<Ctx>(() => ({
     ...state, ready, insights, completeOnboarding, signIn, continueAsGuest,
-    addMemoryResult, addSpeechResult, signOut, resetAll,
-  }), [state, ready, insights, completeOnboarding, signIn, continueAsGuest, addMemoryResult, addSpeechResult, signOut, resetAll]);
+    addMemoryResult, addSpeechResult, resetHistory, signOut, resetAll,
+  }), [state, ready, insights, completeOnboarding, signIn, continueAsGuest, addMemoryResult, addSpeechResult, resetHistory, signOut, resetAll]);
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

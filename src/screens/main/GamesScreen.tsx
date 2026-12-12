@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import BrainMark from '../../components/BrainMark';
 import { colors } from '../../theme';
 import { FadeIn } from '../../components/ui';
 import GameIcon from '../../components/GameIcon';
@@ -20,7 +21,7 @@ const UNDERLINE_W = 52;
 function CatIcon({ k, color }: { k: CategoryKey; color: string }) {
   switch (k) {
     case 'all': return <Ionicons name="copy-outline" size={24} color={color} />;
-    case 'memory': return <MaterialCommunityIcons name="brain" size={25} color={color} />;
+    case 'memory': return <BrainMark size={26} color={color} />;
     case 'speech': return <Ionicons name="mic-outline" size={24} color={color} />;
     case 'focus': return <Ionicons name="radio-button-on-outline" size={24} color={color} />;
     case 'language': return <Ionicons name="chatbubble-ellipses-outline" size={24} color={color} />;

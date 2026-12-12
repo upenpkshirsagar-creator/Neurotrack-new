@@ -106,12 +106,6 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
 
   const openGame = (g: Game) => (g.route ? navigation.navigate(g.route) : navigation.navigate('GameDetail', { id: g.id }));
 
-  const tiles = [
-    { key: 'lane', title: t('home.lane'), desc: t('home.laneDesc'), icon: 'game-controller' as const, color: '#6D3FF0', soft: '#F1ECFE', go: () => navigation.navigate('Test') },
-    { key: 'progress', title: t('home.progress'), desc: t('home.progressDesc'), icon: 'stats-chart' as const, color: '#F59E0B', soft: '#FFF4E6', go: () => navigation.navigate('Insights') },
-    { key: 'memories', title: t('home.memories'), desc: t('home.memoriesDesc'), icon: 'images' as const, color: '#16A870', soft: '#EAFBF3', go: () => navigation.navigate('ComingSoon', { title: t('home.memories') }) },
-    { key: 'family', title: t('home.family'), desc: t('home.familyDesc'), icon: 'people' as const, color: '#2D7FF9', soft: '#EAF3FF', go: () => navigation.navigate('ComingSoon', { title: t('home.family') }) },
-  ];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#F2F5FF' }} edges={['top']}>
@@ -236,32 +230,6 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
           </View>
         </FadeIn>
 
-        <FadeIn delay={280}>
-          <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitle}>{t('home.explore')}</Text>
-            <Pressable onPress={() => navigation.navigate('Test')} hitSlop={8} style={styles.link}>
-              <Text style={styles.linkText}>{t('home.seeAll')}</Text>
-              <Ionicons name="arrow-forward" size={15} color={colors.primary} />
-            </Pressable>
-          </View>
-          <View style={styles.grid}>
-            {tiles.map((tile) => (
-              <Pressable
-                key={tile.key}
-                onPress={tile.go}
-                style={({ pressed }) => [styles.tile, pressed && { transform: [{ scale: 0.97 }] }]}
-                accessibilityRole="button"
-                accessibilityLabel={tile.title}
-              >
-                <View style={[styles.tileIcon, { backgroundColor: tile.soft }]}>
-                  <Ionicons name={tile.icon} size={22} color={tile.color} />
-                </View>
-                <Text style={styles.tileTitle}>{tile.title}</Text>
-                <Text style={styles.tileDesc}>{tile.desc}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </FadeIn>
       </ScrollView>
 
       <Modal visible={langOpen} transparent animationType="fade" onRequestClose={() => setLangOpen(false)}>
@@ -326,11 +294,6 @@ const styles = StyleSheet.create({
   tipIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFF1C2', alignItems: 'center', justifyContent: 'center' },
   tipTitle: { fontSize: 13, fontWeight: '700', color: '#B45309' },
   tipBody: { fontSize: 14, lineHeight: 20, color: '#344054', marginTop: 3 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { ...CARD, width: '47%', flexGrow: 1, borderRadius: 20, padding: 14, shadowOpacity: 0.05 },
-  tileIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  tileTitle: { fontSize: 15, fontWeight: '700', color: INK, marginTop: 10 },
-  tileDesc: { fontSize: 12, color: SUB, marginTop: 2 },
   backdrop: { flex: 1, backgroundColor: 'rgba(16,21,54,0.35)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 34 },
   sheetTitle: { fontSize: 18, fontWeight: '700', color: INK, marginBottom: 12 },

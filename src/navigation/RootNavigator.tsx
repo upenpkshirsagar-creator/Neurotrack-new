@@ -3,6 +3,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { colors } from '../theme';
+import BrainMark from '../components/BrainMark';
 import { useT } from '../i18n';
 import type { RootStackParamList, TabParamList } from './types';
 
@@ -29,10 +30,20 @@ import NumberOrderIntroScreen from '../screens/numberorder/NumberOrderIntroScree
 import NumberOrderGameScreen from '../screens/numberorder/NumberOrderGameScreen';
 import EchoIntroScreen from '../screens/echo/EchoIntroScreen';
 import EchoGameScreen from '../screens/echo/EchoGameScreen';
+import WordSearchIntroScreen from '../screens/wordsearch/WordSearchIntroScreen';
+import WordSearchGameScreen from '../screens/wordsearch/WordSearchGameScreen';
+import { withTutorial } from './withTutorial';
 import SpeechIntroScreen from '../screens/speech/SpeechIntroScreen';
 import MicPermissionScreen from '../screens/speech/MicPermissionScreen';
 import SpeechTestScreen from '../screens/speech/SpeechTestScreen';
 import SpeechResultsScreen from '../screens/speech/SpeechResultsScreen';
+
+const MemoryTest = withTutorial('memorytest', MemoryTestScreen);
+const PatternGame = withTutorial('pattern', PatternGameScreen);
+const ColorClashGame = withTutorial('colorclash', ColorClashGameScreen);
+const NumberOrderGame = withTutorial('numberorder', NumberOrderGameScreen);
+const EchoGame = withTutorial('echo', EchoGameScreen);
+const WordSearchGame = withTutorial('wordsearch', WordSearchGameScreen);
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -40,7 +51,7 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const TAB_ICONS: Record<keyof TabParamList, (color: string, size: number) => React.ReactNode> = {
   Home: (c, s) => <Ionicons name="home-outline" size={s} color={c} />,
   Insights: (c, s) => <MaterialCommunityIcons name="chart-line-variant" size={s} color={c} />,
-  Test: (c, s) => <MaterialCommunityIcons name="brain" size={s} color={c} />,
+  Test: (c, s) => <BrainMark size={s + 2} color={c} />,
   Profile: (c, s) => <Ionicons name="person-outline" size={s} color={c} />,
 };
 
@@ -85,15 +96,17 @@ export default function RootNavigator() {
       <Stack.Screen name="Streak" component={StreakScreen} />
       <Stack.Screen name="GameDetail" component={GameDetailScreen} />
       <Stack.Screen name="ComingSoon" component={ComingSoonScreen} />
-      <Stack.Screen name="MemoryTest" component={MemoryTestScreen} options={game} />
+      <Stack.Screen name="MemoryTest" component={MemoryTest} options={game} />
       <Stack.Screen name="PatternIntro" component={PatternIntroScreen} />
-      <Stack.Screen name="PatternGame" component={PatternGameScreen} options={game} />
+      <Stack.Screen name="PatternGame" component={PatternGame} options={game} />
       <Stack.Screen name="ColorClashIntro" component={ColorClashIntroScreen} />
-      <Stack.Screen name="ColorClashGame" component={ColorClashGameScreen} options={game} />
+      <Stack.Screen name="ColorClashGame" component={ColorClashGame} options={game} />
       <Stack.Screen name="NumberOrderIntro" component={NumberOrderIntroScreen} />
-      <Stack.Screen name="NumberOrderGame" component={NumberOrderGameScreen} options={game} />
+      <Stack.Screen name="NumberOrderGame" component={NumberOrderGame} options={game} />
       <Stack.Screen name="EchoIntro" component={EchoIntroScreen} />
-      <Stack.Screen name="EchoGame" component={EchoGameScreen} options={game} />
+      <Stack.Screen name="EchoGame" component={EchoGame} options={game} />
+      <Stack.Screen name="WordSearchIntro" component={WordSearchIntroScreen} />
+      <Stack.Screen name="WordSearchGame" component={WordSearchGame} options={game} />
       <Stack.Screen name="SpeechIntro" component={SpeechIntroScreen} />
       <Stack.Screen name="MicPermission" component={MicPermissionScreen} />
       <Stack.Screen name="SpeechTest" component={SpeechTestScreen} options={{ gestureEnabled: false }} />

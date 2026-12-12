@@ -33,6 +33,7 @@ export default function ColorClashIntroScreen({ navigation }: RootProps<'ColorCl
       meta={t('cc.meta', { n: ROUND_SECS })}
       onBack={() => navigation.goBack()}
       onStart={() => navigation.replace('ColorClashGame')}
+      onHowTo={() => navigation.replace('ColorClashGame', { tutorial: true })}
     />
   );
 }

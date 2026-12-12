@@ -33,6 +33,7 @@ export default function EchoIntroScreen({ navigation }: RootProps<'EchoIntro'>) 
       meta={t('ec.meta')}
       onBack={() => navigation.goBack()}
       onStart={() => navigation.replace('EchoGame')}
+      onHowTo={() => navigation.replace('EchoGame', { tutorial: true })}
     />
   );
 }

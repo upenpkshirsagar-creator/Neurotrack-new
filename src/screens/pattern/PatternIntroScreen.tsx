@@ -33,6 +33,7 @@ export default function PatternIntroScreen({ navigation }: RootProps<'PatternInt
       meta={t('pr.meta')}
       onBack={() => navigation.goBack()}
       onStart={() => navigation.replace('PatternGame')}
+      onHowTo={() => navigation.replace('PatternGame', { tutorial: true })}
     />
   );
 }

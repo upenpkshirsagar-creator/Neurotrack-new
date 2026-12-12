@@ -9,7 +9,7 @@ const DAYS_KEY = 'neurotrack:games:days';
 const LOG_KEY = 'neurotrack:games:log';
 
 /** Reference "very good" score per game, used to map raw scores to 0–100. */
-export const GAME_REF: Record<string, number> = { pattern: 220, colorclash: 2400, numberorder: 1100, echo: 900 };
+export const GAME_REF: Record<string, number> = { pattern: 220, colorclash: 2400, numberorder: 1100, echo: 900, wordsearch: 1000 };
 
 export function dayKey(d: Date = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -97,4 +97,13 @@ export function gameSkillScore(id: string, stat?: GameStat) {
   const r = stat.recent.slice(-3);
   const avg = r.reduce((a, b) => a + b, 0) / r.length;
   return Math.max(5, Math.min(100, Math.round((avg / GAME_REF[id]) * 100)));
+}
+
+/** Keys that hold settings rather than history; everything else under `neurotrack:` is history. */
+const KEEP = new Set(['neurotrack:lang', 'neurotrack:v1']);
+
+/** Delete every game score, play log, streak day and last-session value. */
+export async function clearGameHistory() {
+  const keys = await AsyncStorage.getAllKeys();
+  await AsyncStorage.multiRemove(keys.filter((k) => k.startsWith('neurotrack:') && !KEEP.has(k) && !k.startsWith('neurotrack:tut:')));
 }

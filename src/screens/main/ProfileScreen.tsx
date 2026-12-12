@@ -1,95 +1,251 @@
-import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Card, Header, Screen } from '../../components/ui';
+import { useFocusEffect } from '@react-navigation/native';
+import { FadeIn } from '../../components/ui';
+import BrainMark from '../../components/BrainMark';
 import { img } from '../../components/illustrations';
 import { useConfirm } from '../../components/confirm';
-import { colors, type } from '../../theme';
+import { clearGameHistory, dayKey, dayStreak, GameStats, loadGameStats, loadPlayDays } from '../../data/gameStats';
+import { resetTutorials } from '../../data/tutorial';
+import { colors, radius, shadow, type } from '../../theme';
 import { useApp, DEFAULT_NAME } from '../../state/AppContext';
 import { LANGS, useT } from '../../i18n';
 import type { TabProps } from '../../navigation/types';
 
+type IconName = keyof typeof Ionicons.glyphMap;
+const VERSION = '1.0.0';
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={styles.card}>{children}</View>
+    </View>
+  );
+}
+
+function Row({ icon, tint, soft, label, sub, value, onPress, danger, last, chevron = !!onPress }: {
+  icon: IconName; tint: string; soft: string; label: string; sub?: string; value?: string;
+  onPress?: () => void; danger?: boolean; last?: boolean; chevron?: boolean;
+}) {
+  const body = (
+    <>
+      <View style={[styles.rowIcon, { backgroundColor: soft }]}>
+        <Ionicons name={icon} size={18} color={tint} />
+      </View>
+      <View style={{ flex: 1, marginLeft: 12 }}>
+        <Text style={[styles.rowLabel, danger && { color: colors.danger }]}>{label}</Text>
+        {sub ? <Text style={styles.rowSub}>{sub}</Text> : null}
+      </View>
+      {value ? <Text style={styles.rowValue}>{value}</Text> : null}
+      {chevron && <Ionicons name="chevron-forward" size={18} color="#C0C6D4" style={{ marginLeft: 6 }} />}
+    </>
+  );
+  const style = [styles.row, !last && styles.rowDivider];
+  return onPress ? (
+    <Pressable onPress={onPress} style={({ pressed }) => [...style, pressed && { backgroundColor: '#F7F8FC' }]} accessibilityRole="button">
+      {body}
+    </Pressable>
+  ) : (
+    <View style={style}>{body}</View>
+  );
+}
+
 export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
-  const { user, memoryResults, speechResults, signOut, resetAll } = useApp();
+  const { user, memoryResults, speechResults, signOut, resetHistory } = useApp();
   const { t, lang, setLang } = useT();
   const ask = useConfirm();
+  const [stats, setStats] = useState<GameStats>({});
+  const [days, setDays] = useState<string[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    Promise.all([loadGameStats(), loadPlayDays()]).then(([s, d]) => { setStats(s); setDays(d); });
+  }, []);
+  useFocusEffect(useCallback(() => { load(); setNotice(null); }, [load]));
+
+  const flash = (msg: string) => {
+    setNotice(msg);
+    setTimeout(() => setNotice(null), 2600);
+  };
+
+  const isGuest = !user || user.provider === 'guest';
+  const name = user?.name || DEFAULT_NAME;
+  const testDays = [...memoryResults, ...speechResults].map((r) => dayKey(new Date(r.date)));
+  const streak = dayStreak([...new Set([...days, ...testDays])]);
+  const plays = Object.values(stats).reduce((s, g) => s + g.plays, 0) + memoryResults.length + speechResults.length;
+  const best = Object.values(stats).reduce((m, g) => Math.max(m, g.best), 0);
+  const phone = user && 'phone' in user && user.phone ? `+91 ${user.phone}` : '—';
+  const provider = user ? user.provider.charAt(0).toUpperCase() + user.provider.slice(1) : '—';
 
   const toStart = () => navigation.getParent()?.reset({ index: 0, routes: [{ name: 'Splash' }] });
 
-  const isGuest = !user || user.provider === 'guest';
-  const rows: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string }[] = [
-    { icon: 'stats-chart-outline', label: t('prof.tests'), value: String(memoryResults.length + speechResults.length) },
-    { icon: 'call-outline', label: t('prof.phone'), value: user && 'phone' in user && user.phone ? `+91 ${user.phone}` : '—' },
-    { icon: 'shield-checkmark-outline', label: t('prof.signedIn'), value: user ? user.provider : '—' },
-  ];
+  const reset = () => ask(
+    { title: t('prof.resetTitle'), message: t('prof.resetMsg'), confirmText: t('prof.reset'), cancelText: t('prof.cancel'), destructive: true },
+    async () => {
+      await clearGameHistory();
+      resetHistory();
+      load();
+      flash(t('prof.resetDone'));
+    },
+  );
+
+  const replayTutorials = async () => {
+    await resetTutorials();
+    flash(t('prof.tutorialsDone'));
+  };
 
   return (
-    <Screen scroll edges={['top']}>
-      <Header title={t('prof.title')} />
-      <View style={{ alignItems: 'center', marginTop: 8 }}>
-        <Image source={img.homeAvatar} style={{ width: 88, height: 88, borderRadius: 44 }} />
-        <Text style={[type.h2, { marginTop: 12 }]}>{isGuest ? `${user?.name ?? DEFAULT_NAME}` : user?.name}</Text>
-        {isGuest && <Text style={type.small}>{t('prof.guest')}</Text>}
-      </View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <Text style={styles.screenTitle}>{t('prof.title')}</Text>
 
-      <Card style={{ marginTop: 20, paddingVertical: 4 }}>
-        {rows.map((r, i) => (
-          <View key={r.label} style={[styles.row, i > 0 && styles.divider]}>
-            <Ionicons name={r.icon} size={18} color={colors.textSecondary} />
-            <Text style={[type.body, { flex: 1, marginLeft: 12, color: colors.text }]}>{r.label}</Text>
-            <Text style={type.body}>{r.value}</Text>
-          </View>
-        ))}
-      </Card>
-
-      <Card style={{ marginTop: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
-          <Ionicons name="language-outline" size={18} color={colors.textSecondary} />
-          <Text style={[type.body, { flex: 1, marginLeft: 12, color: colors.text }]}>{t('prof.language')}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {LANGS.map((l) => {
-            const on = l.key === lang;
-            return (
-              <Pressable key={l.key} onPress={() => setLang(l.key)} style={[styles.lang, on && styles.langOn]} accessibilityState={{ selected: on }}>
-                <Text style={{ fontSize: 15, fontWeight: '600', color: on ? '#fff' : colors.text }}>{l.label}</Text>
+        <FadeIn>
+          <LinearGradient colors={['#5B9BFF', colors.primary, '#1747D1']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={styles.hero}>
+            <View style={styles.heroGlow} />
+            <View style={styles.heroMark}><BrainMark size={120} color="rgba(255,255,255,0.12)" /></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={styles.avatarRing}>
+                <Image source={img.homeAvatar} style={styles.avatar} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 14 }}>
+                <Text style={styles.name}>{name}</Text>
+                <View style={styles.badge}>
+                  <Ionicons name={isGuest ? 'person-outline' : 'shield-checkmark'} size={12} color="#fff" />
+                  <Text style={styles.badgeText}> {isGuest ? t('prof.guest') : provider}</Text>
+                </View>
+              </View>
+            </View>
+            {isGuest && (
+              <Pressable onPress={() => navigation.navigate('SaveProgress')} style={({ pressed }) => [styles.save, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+                <Ionicons name="cloud-upload-outline" size={18} color={colors.primary} />
+                <View style={{ flex: 1, marginLeft: 10 }}>
+                  <Text style={styles.saveTitle}>{t('prof.save')}</Text>
+                  <Text style={styles.saveSub}>{t('prof.guestHint')}</Text>
+                </View>
+                <Ionicons name="arrow-forward" size={18} color={colors.primary} />
               </Pressable>
-            );
-          })}
-        </View>
-      </Card>
+            )}
+          </LinearGradient>
+        </FadeIn>
 
-      <Card style={{ marginTop: 16, paddingVertical: 4 }}>
-        {isGuest && (
-          <Pressable style={styles.row} onPress={() => navigation.navigate('SaveProgress')}>
-            <Ionicons name="save-outline" size={18} color={colors.primary} />
-            <Text style={[type.body, { flex: 1, marginLeft: 12, color: colors.primary }]}>{t('prof.save')}</Text>
-          </Pressable>
-        )}
-        {!isGuest && (
-          <Pressable
-            style={styles.row}
-            onPress={() => ask({ title: 'Sign out', message: 'Your results stay on this device.', confirmText: 'Sign out', destructive: true }, () => { signOut(); toStart(); })}
-          >
-            <Ionicons name="log-out-outline" size={18} color={colors.text} />
-            <Text style={[type.body, { flex: 1, marginLeft: 12, color: colors.text }]}>{t('prof.signOut')}</Text>
-          </Pressable>
-        )}
-        <Pressable
-          style={[styles.row, styles.divider]}
-          onPress={() => ask({ title: 'Reset app data', message: 'This deletes all results and restarts onboarding.', confirmText: 'Reset app data', destructive: true }, () => { resetAll(); toStart(); })}
-        >
-          <Ionicons name="trash-outline" size={18} color={colors.danger} />
-          <Text style={[type.body, { flex: 1, marginLeft: 12, color: colors.danger }]}>{t('prof.reset')}</Text>
-        </Pressable>
-      </Card>
-    </Screen>
+        <FadeIn delay={70}>
+          <Text style={styles.sectionTitle}>{t('prof.progress')}</Text>
+          <View style={styles.statRow}>
+            {[
+              { icon: 'flame' as IconName, tint: '#FF7A1A', soft: '#FFF1E6', v: streak, l: t('prof.streak'), go: () => navigation.navigate('Streak') },
+              { icon: 'game-controller' as IconName, tint: colors.purple, soft: '#F1ECFE', v: plays, l: t('prof.games'), go: () => navigation.navigate('Test') },
+              { icon: 'trophy' as IconName, tint: '#F5A400', soft: '#FFF7DB', v: best.toLocaleString('en-IN'), l: t('prof.best'), go: () => navigation.navigate('Insights') },
+            ].map((s) => (
+              <Pressable key={s.l} onPress={s.go} style={({ pressed }) => [styles.stat, pressed && { transform: [{ scale: 0.97 }] }]} accessibilityRole="button">
+                <View style={[styles.statIcon, { backgroundColor: s.soft }]}>
+                  <Ionicons name={s.icon} size={18} color={s.tint} />
+                </View>
+                <Text style={styles.statNum}>{s.v}</Text>
+                <Text style={styles.statLabel} numberOfLines={1}>{s.l}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </FadeIn>
+
+        <FadeIn delay={140}>
+          <Section title={t('prof.account')}>
+            <Row icon="call-outline" tint={colors.primary} soft={colors.primarySoft} label={t('prof.phone')} value={phone} />
+            <Row icon="shield-checkmark-outline" tint={colors.success} soft={colors.successSoft} label={t('prof.signedIn')} value={provider} />
+            <Row icon="clipboard-outline" tint={colors.purple} soft="#F1ECFE" label={t('prof.tests')} value={String(memoryResults.length + speechResults.length)} last />
+          </Section>
+        </FadeIn>
+
+        <FadeIn delay={200}>
+          <Section title={t('prof.prefs')}>
+            <View style={{ padding: 14 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+                <View style={[styles.rowIcon, { backgroundColor: '#EAF3FF' }]}>
+                  <Ionicons name="language-outline" size={18} color="#2D7FF9" />
+                </View>
+                <Text style={[styles.rowLabel, { marginLeft: 12 }]}>{t('prof.language')}</Text>
+              </View>
+              <View style={styles.segment}>
+                {LANGS.map((l) => {
+                  const on = l.key === lang;
+                  return (
+                    <Pressable key={l.key} onPress={() => setLang(l.key)} style={[styles.segBtn, on && styles.segOn]} accessibilityState={{ selected: on }} accessibilityRole="button">
+                      <Text style={[styles.segText, on && { color: '#fff' }]}>{l.label}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            <View style={styles.rowDividerTop} />
+            <Row icon="school-outline" tint="#0E9C84" soft="#DDF6F0" label={t('prof.tutorials')} sub={t('prof.tutorialsSub')} onPress={replayTutorials} last />
+          </Section>
+        </FadeIn>
+
+        <FadeIn delay={260}>
+          <Section title={t('prof.data')}>
+            <Row icon="refresh-outline" tint={colors.danger} soft={colors.dangerSoft} label={t('prof.reset')} sub={t('prof.resetSub')} onPress={reset} danger last={isGuest} />
+            {!isGuest && (
+              <Row
+                icon="log-out-outline"
+                tint={colors.textSecondary}
+                soft="#F2F4F7"
+                label={t('prof.signOut')}
+                onPress={() => ask({ title: t('prof.signOut'), message: 'Your results stay on this device.', confirmText: t('prof.signOut'), cancelText: t('prof.cancel'), destructive: true }, () => { signOut(); toStart(); })}
+                last
+              />
+            )}
+          </Section>
+        </FadeIn>
+
+        <Text style={styles.version}>{t('prof.version', { v: VERSION })}</Text>
+      </ScrollView>
+
+      {notice && (
+        <View pointerEvents="none" style={styles.toast}>
+          <Ionicons name="checkmark-circle" size={18} color="#fff" />
+          <Text style={styles.toastText}>{notice}</Text>
+        </View>
+      )}
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
-  divider: { borderTopWidth: 1, borderTopColor: colors.border },
-  lang: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  langOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  scroll: { paddingHorizontal: 16, paddingBottom: 32 },
+  screenTitle: { ...type.h1, marginTop: 8, marginBottom: 14 },
+  hero: { borderRadius: radius.xl, padding: 18, overflow: 'hidden' },
+  heroGlow: { position: 'absolute', width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(255,255,255,0.1)', top: -90, right: -70 },
+  heroMark: { position: 'absolute', right: -14, bottom: -18 },
+  avatarRing: { width: 72, height: 72, borderRadius: 36, borderWidth: 3, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  avatar: { width: 64, height: 64, borderRadius: 32 },
+  name: { color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 },
+  badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, marginTop: 6 },
+  badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  save: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: radius.lg, padding: 12, marginTop: 16 },
+  saveTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
+  saveSub: { fontSize: 12, color: colors.muted, marginTop: 1 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: 22, marginBottom: 10, marginLeft: 4 },
+  statRow: { flexDirection: 'row', gap: 10 },
+  stat: { flex: 1, backgroundColor: '#fff', borderRadius: radius.lg, padding: 12, borderWidth: 1, borderColor: colors.border, ...shadow },
+  statIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  statNum: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 8 },
+  statLabel: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  card: { backgroundColor: '#fff', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...shadow },
+  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 13 },
+  rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  rowDividerTop: { height: 1, backgroundColor: colors.border },
+  rowIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  rowLabel: { fontSize: 15, fontWeight: '600', color: colors.text },
+  rowSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  rowValue: { fontSize: 14, color: colors.textSecondary, fontWeight: '500' },
+  segment: { flexDirection: 'row', backgroundColor: '#F2F4F7', borderRadius: radius.md, padding: 4, gap: 4 },
+  segBtn: { flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: colors.primary, ...shadow },
+  segText: { fontSize: 15, fontWeight: '600', color: colors.text },
+  version: { textAlign: 'center', color: colors.muted, fontSize: 12, marginTop: 24 },
+  toast: { position: 'absolute', bottom: 18, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', backgroundColor: '#101828', borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 10 },
+  toastText: { color: '#fff', fontSize: 14, fontWeight: '600', marginLeft: 8 },
 });

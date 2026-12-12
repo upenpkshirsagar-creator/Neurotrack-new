@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import BrainMark from '../../components/BrainMark';
 import { Button, FadeIn, Header } from '../../components/ui';
 import { dayKey, dayStreak, loadPlayDays, loadPlayLog, longestStreak, PlayLogEntry, weekDays } from '../../data/gameStats';
 import { useApp } from '../../state/AppContext';
@@ -201,7 +202,7 @@ export default function StreakScreen({ navigation }: RootProps<'Streak'>) {
             </View>
             <View style={[styles.card, styles.stat]}>
               <View style={[styles.statIcon, { backgroundColor: '#FFF1E6' }]}>
-                <MaterialCommunityIcons name="brain" size={18} color="#FF7A1A" />
+                <BrainMark size={19} color="#FF7A1A" />
               </View>
               <Text style={styles.statNum}>{sessionsAll}</Text>
               <Text style={styles.statLabel}>{t('st.sessions')} · {t('st.total')}</Text>
