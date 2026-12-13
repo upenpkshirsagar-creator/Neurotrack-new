@@ -5,6 +5,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import BrainMark from '../../components/BrainMark';
+import TargetIcon from '../../components/TargetIcon';
+import ArrowButton from '../../components/ArrowButton';
 import { colors } from '../../theme';
 import { FadeIn } from '../../components/ui';
 import GameIcon from '../../components/GameIcon';
@@ -15,7 +17,7 @@ import { useT } from '../../i18n';
 import type { TabProps } from '../../navigation/types';
 
 const INK = '#101536';
-const ICON_H = 36;
+const ICON_H = 28;
 const UNDERLINE_W = 52;
 
 function CatIcon({ k, color }: { k: CategoryKey; color: string }) {
@@ -23,7 +25,7 @@ function CatIcon({ k, color }: { k: CategoryKey; color: string }) {
     case 'all': return <Ionicons name="copy-outline" size={24} color={color} />;
     case 'memory': return <BrainMark size={26} color={color} />;
     case 'speech': return <Ionicons name="mic-outline" size={24} color={color} />;
-    case 'focus': return <Ionicons name="radio-button-on-outline" size={24} color={color} />;
+    case 'focus': return <TargetIcon size={23} color={color} />;
     case 'language': return <Ionicons name="chatbubble-ellipses-outline" size={24} color={color} />;
     default: return null;
   }
@@ -53,7 +55,7 @@ export default function GamesScreen({ navigation }: TabProps<'Test'>) {
 
   const collapse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(collapse, { toValue: collapsed ? 1 : 0, duration: 420, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }).start();
+    Animated.timing(collapse, { toValue: collapsed ? 1 : 0, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [collapsed, collapse]);
 
   // Underline that slides under the selected category.
@@ -118,14 +120,15 @@ export default function GamesScreen({ navigation }: TabProps<'Test'>) {
 
   const onScroll = (e: { nativeEvent: { contentOffset: { y: number } } }) => {
     const y = e.nativeEvent.contentOffset.y;
-    if (y > 24 && !collapsed) setCollapsed(true);
-    else if (y <= 24 && collapsed) setCollapsed(false);
+    // Separate thresholds so the header doesn't flicker when it resizes the list.
+    if (y > 48 && !collapsed) setCollapsed(true);
+    else if (y < 8 && collapsed) setCollapsed(false);
   };
 
   const iconH = collapse.interpolate({ inputRange: [0, 1], outputRange: [ICON_H, 0] });
   const iconOpacity = collapse.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' });
   const iconScale = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.6] });
-  const labelGap = collapse.interpolate({ inputRange: [0, 1], outputRange: [2, 0] });
+  const labelGap = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   const ulOpacity = collapse.interpolate({ inputRange: [0, 0.4], outputRange: [1, 0], extrapolate: 'clamp' });
   const pillOpacity = collapse.interpolate({ inputRange: [0.3, 1], outputRange: [0, 1], extrapolate: 'clamp' });
   const pillOnBg = collapse.interpolate({ inputRange: [0.3, 1], outputRange: ['rgba(31,107,255,0)', colors.primary], extrapolate: 'clamp' });
@@ -220,7 +223,7 @@ export default function GamesScreen({ navigation }: TabProps<'Test'>) {
                 <FadeIn key={`${cat}-${g.id}`} delay={i * 45} from={10}>
                   <View style={[styles.card, active && styles.cardActive]}>
                     <GameIcon id={g.id} size={64} />
-                    <View style={{ flex: 1, marginLeft: 14, marginRight: 8 }}>
+                    <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
                       <Text style={styles.cardTitle}>{t(`game.${g.id}.title`)}</Text>
                       <Text style={styles.cardDesc} numberOfLines={2}>{t(`game.${g.id}.desc`)}</Text>
                       {!s ? (
@@ -244,11 +247,7 @@ export default function GamesScreen({ navigation }: TabProps<'Test'>) {
                       accessibilityRole="button"
                       accessibilityLabel={`Open ${t(`game.${g.id}.title`)}`}
                     >
-                      {({ pressed }) => (
-                        <View style={[styles.cta, (pressed || active) && { backgroundColor: '#7B61FF', transform: [{ scale: 0.92 }] }]}>
-                          <Ionicons name="chevron-forward" size={18} color={pressed || active ? '#fff' : '#7B61FF'} />
-                        </View>
-                      )}
+                      {({ pressed }) => <ArrowButton active={pressed || active} />}
                     </Pressable>
                   </View>
                 </FadeIn>
@@ -276,7 +275,6 @@ const styles = StyleSheet.create({
   cardActive: { backgroundColor: '#F5F8FF' },
   cardTitle: { fontSize: 17, fontWeight: '600', color: INK },
   cardDesc: { fontSize: 13, lineHeight: 18, color: '#667085', marginTop: 4 },
-  cta: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#3B2E8F', shadowOpacity: 0.1, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
   meta: { fontSize: 12, color: '#475467', fontWeight: '500' },
   newTag: { alignSelf: 'flex-start', backgroundColor: '#E8F0FF', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, marginTop: 6 },

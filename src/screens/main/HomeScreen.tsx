@@ -9,6 +9,7 @@ import { colors } from '../../theme';
 import { FadeIn, nativeDriver } from '../../components/ui';
 import GameIcon from '../../components/GameIcon';
 import BrainBadge from '../../components/BrainBadge';
+import ArrowButton from '../../components/ArrowButton';
 import { Game, GAMES } from '../../data/games';
 import {
   dayKey, dayStreak, gameSkillScore, GameStats, loadGameStats, loadPlayDays, loadPlayLog, PlayLogEntry, weekDays,
@@ -20,15 +21,16 @@ import type { TabProps } from '../../navigation/types';
 const INK = '#101536';
 const SUB = '#667085';
 const POOL = ['pattern', 'colorclash', 'numberorder', 'echo'];
-const MINUTES: Record<string, number> = { pattern: 2, colorclash: 1, numberorder: 3, echo: 2 };
+const titleCase = (s: string) => s.split(' ').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
+
 const CARD = {
   backgroundColor: '#fff', shadowColor: '#1F3A8A', shadowOpacity: 0.08, shadowRadius: 16,
   shadowOffset: { width: 0, height: 6 }, elevation: 3,
 };
 
 /** Segmented progress ring with the breathing brain badge in the middle. */
-function WorkoutRing({ done, total, size = 200 }: { done: number; total: number; size?: number }) {
-  const r = (size - 14) / 2;
+function WorkoutRing({ done, total, size = 164 }: { done: number; total: number; size?: number }) {
+  const r = (size - 11) / 2;
   const circ = 2 * Math.PI * r;
   const seg = ((360 / total - 16) / 360) * circ;
   const breathe = useRef(new Animated.Value(0)).current;
@@ -40,7 +42,7 @@ function WorkoutRing({ done, total, size = 200 }: { done: number; total: number;
     loop.start();
     return () => loop.stop();
   }, [breathe]);
-  const inner = size * 0.62;
+  const inner = size * 0.64;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
@@ -49,7 +51,7 @@ function WorkoutRing({ done, total, size = 200 }: { done: number; total: number;
             key={i}
             cx={size / 2} cy={size / 2} r={r}
             stroke={i < done ? colors.primary : '#E3E8F3'}
-            strokeWidth={14} strokeLinecap="round" fill="none"
+            strokeWidth={11} strokeLinecap="round" fill="none"
             strokeDasharray={`${seg} ${circ - seg}`}
             rotation={-90 + i * (360 / total) + 8}
             origin={`${size / 2}, ${size / 2}`}
@@ -88,7 +90,6 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
   const doneCount = plan.filter(isDone).length;
   const total = plan.length;
   const next = plan.find((g) => !isDone(g)) ?? plan[0];
-  const minutes = plan.reduce((s, g) => s + (MINUTES[g.id] ?? 2), 0);
 
   const testDays = [...memoryResults, ...speechResults].map((r) => dayKey(new Date(r.date)));
   const allDays = new Set([...days, ...testDays]);
@@ -126,11 +127,7 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
           </Pressable>
           <View style={{ flex: 1 }} />
           <Pressable style={styles.round} onPress={() => setLangOpen(true)} accessibilityLabel="Language" hitSlop={6}>
-            <Ionicons name="language" size={20} color={INK} />
-          </Pressable>
-          <Pressable style={styles.round} onPress={() => navigation.navigate('ComingSoon', { title: 'Notifications' })} accessibilityLabel="Notifications" hitSlop={6}>
-            <Ionicons name="notifications-outline" size={21} color={INK} />
-            <View style={styles.badge} />
+            <Ionicons name="language" size={20} color="#475467" />
           </Pressable>
         </View>
 
@@ -139,59 +136,7 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
           <Text style={styles.date}>{dateStr}</Text>
         </FadeIn>
 
-        <FadeIn delay={60} style={styles.workout}>
-          <WorkoutRing done={doneCount} total={total} />
-          <Text style={styles.wTitle}>{t('home.workout')}</Text>
-          <Text style={styles.wSub}>{t('home.gamesN', { n: total })}{'  •  '}{t('home.minutes', { n: minutes })}</Text>
-          {allDone && (
-            <View style={styles.celebrate}>
-              <Ionicons name="sparkles" size={16} color="#0E9F63" />
-              <Text style={styles.celebrateText}>{t('home.celebrate')}</Text>
-            </View>
-          )}
-          <Pressable
-            onPress={() => openGame(next)}
-            accessibilityRole="button"
-            style={({ pressed }) => ({ alignSelf: 'stretch', transform: [{ scale: pressed ? 0.98 : 1 }] })}
-          >
-            <LinearGradient colors={['#3D84FF', colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.startBtn}>
-              <Text style={styles.startText}>
-                {doneCount === 0 ? t('home.start') : allDone ? t('home.allDone') : t('home.continue', { done: doneCount, total })}
-              </Text>
-              <Ionicons name="arrow-forward" size={19} color="#fff" />
-            </LinearGradient>
-          </Pressable>
-
-          <Text style={styles.exTitle}>{t('home.today')}</Text>
-          {plan.map((g, i) => {
-            const done = isDone(g);
-            return (
-              <Pressable
-                key={g.id}
-                onPress={() => openGame(g)}
-                style={({ pressed }) => [styles.exRow, i > 0 && styles.exDivider, pressed && { opacity: 0.7 }]}
-                accessibilityRole="button"
-                accessibilityLabel={t(`game.${g.id}.title`)}
-              >
-                <View style={[styles.exIconWrap, done && { opacity: 0.55 }]}><GameIcon id={g.id} size={48} /></View>
-                <View style={{ flex: 1, marginLeft: 14 }}>
-                  <Text style={[styles.exName, done && { color: SUB }]}>{t(`game.${g.id}.title`)}</Text>
-                  <Text style={styles.exSkill}>{t(`skill.${g.skill}`).toUpperCase()}{'  •  '}{t('home.minutes', { n: MINUTES[g.id] ?? 2 })}</Text>
-                </View>
-                {done ? (
-                  <View style={styles.doneTag}>
-                    <Ionicons name="checkmark" size={14} color="#fff" />
-                    <Text style={styles.doneText}>{t('home.doneTag')}</Text>
-                  </View>
-                ) : (
-                  <View style={styles.exGo}><Ionicons name="arrow-forward" size={16} color={colors.primary} /></View>
-                )}
-              </Pressable>
-            );
-          })}
-        </FadeIn>
-
-        <FadeIn delay={100}>
+        <FadeIn delay={50}>
           <View style={styles.sectionHead}>
             <Text style={styles.sectionTitle}>{t('home.week')}</Text>
             <Pressable onPress={() => navigation.navigate('Insights')} hitSlop={8} style={styles.link}>
@@ -219,6 +164,63 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
             </View>
           </View>
         </FadeIn>
+
+        <FadeIn delay={100} style={styles.workout}>
+          <WorkoutRing done={doneCount} total={total} />
+          <Text style={styles.wTitle}>{t('home.workout')}</Text>
+          <Text style={styles.wSub}>{t('home.gamesN', { n: total })}</Text>
+          {allDone && (
+            <View style={styles.celebrate}>
+              <Ionicons name="sparkles" size={16} color="#0E9F63" />
+              <Text style={styles.celebrateText}>{t('home.celebrate')}</Text>
+            </View>
+          )}
+          <Pressable
+            onPress={() => openGame(next)}
+            accessibilityRole="button"
+            style={({ pressed }) => ({ alignSelf: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}
+          >
+            <LinearGradient colors={['#3D84FF', colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.startBtn}>
+              <Text style={styles.startText}>
+                {doneCount === 0 ? t('home.start') : allDone ? t('home.allDone') : t('home.continue', { done: doneCount, total })}
+              </Text>
+              <Ionicons name="arrow-forward" size={19} color="#fff" />
+            </LinearGradient>
+          </Pressable>
+
+          <Text style={styles.exTitle}>{t('home.today')}</Text>
+          {plan.map((g, i) => {
+            const done = isDone(g);
+            return (
+              <Pressable
+                key={g.id}
+                onPress={() => openGame(g)}
+                style={[styles.exRow, i > 0 && styles.exDivider]}
+                accessibilityRole="button"
+                accessibilityLabel={t(`game.${g.id}.title`)}
+              >
+                {({ pressed }) => (
+                <>
+                <View style={[styles.exIconWrap, done && { opacity: 0.55 }]}><GameIcon id={g.id} size={48} /></View>
+                <View style={{ flex: 1, marginLeft: 14 }}>
+                  <Text style={[styles.exName, done && { color: SUB }]}>{t(`game.${g.id}.title`)}</Text>
+                  <Text style={styles.exSkill}>{titleCase(t(`skill.${g.skill}`))}</Text>
+                </View>
+                {done ? (
+                  <View style={styles.doneTag}>
+                    <Ionicons name="checkmark" size={14} color="#fff" />
+                    <Text style={styles.doneText}>{t('home.doneTag')}</Text>
+                  </View>
+                ) : (
+                  <ArrowButton active={pressed} />
+                )}
+                </>
+                )}
+              </Pressable>
+            );
+          })}
+        </FadeIn>
+
 
         <FadeIn delay={200}>
           <View style={styles.tip}>
@@ -258,8 +260,7 @@ const styles = StyleSheet.create({
   chip: { ...CARD, flexDirection: 'row', alignItems: 'center', borderRadius: 22, paddingLeft: 5, paddingRight: 12, height: 42, shadowOpacity: 0.06 },
   chipIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   chipText: { fontSize: 16, fontWeight: '700', color: INK, marginLeft: 7 },
-  round: { ...CARD, width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', shadowOpacity: 0.06 },
-  badge: { position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, backgroundColor: '#FF4D6D', borderWidth: 1.5, borderColor: '#fff' },
+  round: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.45)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },
   hi: { fontSize: 32, fontWeight: '800', color: INK, letterSpacing: -0.8, marginTop: 8 },
   date: { fontSize: 15, color: SUB, marginTop: 4 },
   workout: { ...CARD, borderRadius: 28, padding: 20, marginTop: 18, alignItems: 'center' },
@@ -268,20 +269,19 @@ const styles = StyleSheet.create({
   celebrate: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E7F8EF', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, marginTop: 12 },
   celebrateText: { flexShrink: 1, color: '#0E7A4D', fontSize: 13, fontWeight: '600' },
   startBtn: {
-    height: 56, borderRadius: 28, marginTop: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
+    height: 48, minWidth: 200, paddingHorizontal: 32, borderRadius: 24, marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
     shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 5,
   },
-  startText: { color: '#fff', fontSize: 18, fontWeight: '700' },
+  startText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   exTitle: { alignSelf: 'flex-start', fontSize: 18, fontWeight: '700', color: INK, marginTop: 24, marginBottom: 6 },
   exRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', paddingVertical: 12 },
   exDivider: { borderTopWidth: 1, borderTopColor: '#F0F2F7' },
   exIconWrap: { borderRadius: 14, overflow: 'hidden' },
   exName: { fontSize: 16, fontWeight: '600', color: INK },
-  exSkill: { fontSize: 12, color: SUB, letterSpacing: 0.8, marginTop: 3 },
-  exGo: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  exSkill: { fontSize: 13, color: SUB, marginTop: 3 },
   doneTag: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#12B76A', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
   doneText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24, marginBottom: 12 },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20, marginBottom: 12 },
   sectionTitle: { fontSize: 19, fontWeight: '700', color: INK },
   link: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   linkText: { fontSize: 14, fontWeight: '600', color: colors.primary },

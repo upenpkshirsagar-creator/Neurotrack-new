@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, View } from 'react-native';
+import { PlatformPressable } from '@react-navigation/elements';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { colors } from '../theme';
+import { nativeDriver } from '../components/ui';
 import BrainMark from '../components/BrainMark';
 import { useT } from '../i18n';
 import type { RootStackParamList, TabParamList } from './types';
@@ -48,12 +51,32 @@ const WordSearchGame = withTutorial('wordsearch', WordSearchGameScreen);
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
-const TAB_ICONS: Record<keyof TabParamList, (color: string, size: number) => React.ReactNode> = {
-  Home: (c, s) => <Ionicons name="home-outline" size={s} color={c} />,
-  Insights: (c, s) => <MaterialCommunityIcons name="chart-line-variant" size={s} color={c} />,
-  Test: (c, s) => <BrainMark size={s + 2} color={c} />,
-  Profile: (c, s) => <Ionicons name="person-outline" size={s} color={c} />,
+const ICON = 22;
+const TAB_ICONS: Record<keyof TabParamList, (color: string) => React.ReactNode> = {
+  Home: (c) => <Ionicons name="home-outline" size={ICON} color={c} />,
+  Insights: (c) => <MaterialCommunityIcons name="chart-line-variant" size={ICON} color={c} />,
+  Test: (c) => <BrainMark size={ICON + 1} color={c} />,
+  Profile: (c) => <Ionicons name="person-outline" size={ICON} color={c} />,
 };
+
+/** Tab icon with a soft pill that fades in behind it when the tab is active. */
+function TabIcon({ name, color, focused }: { name: keyof TabParamList; color: string; focused: boolean }) {
+  const v = useRef(new Animated.Value(focused ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: focused ? 1 : 0, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: nativeDriver }).start();
+  }, [focused, v]);
+  return (
+    <View style={{ width: 52, height: 30, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View
+        style={{
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 15, backgroundColor: colors.primarySoft,
+          opacity: v, transform: [{ scaleX: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }],
+        }}
+      />
+      {TAB_ICONS[name](color)}
+    </View>
+  );
+}
 
 function MainTabs() {
   const { t } = useT();
@@ -64,9 +87,11 @@ function MainTabs() {
         animation: 'shift',
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: '#98A2B3',
-        tabBarLabelStyle: { fontSize: 12 },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: 2 },
         tabBarStyle: { borderTopColor: '#EEF0F4', minHeight: 64, paddingTop: 6 },
-        tabBarIcon: ({ color, size }) => TAB_ICONS[route.name](color, size),
+        tabBarIcon: ({ color, focused }) => <TabIcon name={route.name} color={color} focused={focused} />,
+        // No ripple or dimming on press: the colour change and active pill are the feedback.
+        tabBarButton: (props) => <PlatformPressable {...props} android_ripple={{ color: 'transparent' }} pressOpacity={1} />,
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: t('tab.home') }} />
