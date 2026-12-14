@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export type TutorialId = 'pattern' | 'colorclash' | 'numberorder' | 'echo' | 'memorytest' | 'wordsearch';
+export type TutorialId = 'pattern' | 'colorclash' | 'numberorder' | 'echo' | 'memorytest' | 'wordsearch' | 'oddone' | 'sentence';
 
 const key = (id: TutorialId) => `neurotrack:tut:${id}`;
 

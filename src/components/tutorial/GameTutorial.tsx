@@ -11,7 +11,8 @@ import { GAMES } from '../../data/games';
 import { TutorialId } from '../../data/tutorial';
 import { P } from '../../screens/pattern/palette';
 import { INK as INKS } from '../../screens/colorclash/colors';
-import { useT } from '../../i18n';
+import { useT, Lang } from '../../i18n';
+import { ODD_EASY, ODD_MEDIUM, SENTENCES } from '../../screens/language/content';
 
 const BG = '#EEF2FA';
 const INK = '#141A3A';
@@ -21,6 +22,8 @@ type Cell = { label?: string; emoji?: string };
 type TapStep = {
   kind: 'tap'; text: string; cols: number; cells: Cell[]; targets: number[]; anyOrder?: boolean;
   flash?: number[]; flashCells?: Cell[]; flashText?: string;
+  /** Wide word tiles instead of square ones. */
+  tile?: { w: number; h: number; font: number };
 };
 type ChoiceStep = { kind: 'choice'; text: string; above?: React.ReactNode; card: React.ReactNode; options: { label: string; dot?: string }[]; answer: number };
 type DragStep = { kind: 'drag'; text: string; rows: string[]; words: string[]; target: string; from: Pos; to: Pos; preFound?: { word: string; from: Pos; to: Pos }[] };
@@ -54,7 +57,7 @@ function EchoHistory({ icon, color, label }: { icon: React.ComponentProps<typeof
   );
 }
 
-function stepsFor(id: TutorialId, t: (k: string, v?: Record<string, string | number>) => string): Step[] {
+function stepsFor(id: TutorialId, t: (k: string, v?: Record<string, string | number>) => string, lang: Lang): Step[] {
   switch (id) {
     case 'pattern':
       return [{
@@ -90,6 +93,26 @@ function stepsFor(id: TutorialId, t: (k: string, v?: Record<string, string | num
         { kind: 'drag', text: t('tut.ws.1'), rows: ['QSPLK', 'BUCAT', 'MNERO', 'APWDH', 'PYGIE'], words: ['CAT', 'SUN', 'MAP'], target: 'CAT', from: [1, 2], to: [1, 4] },
         { kind: 'drag', text: t('tut.ws.2'), rows: ['QSPLK', 'BUCAT', 'MNERO', 'APWDH', 'PYGIE'], words: ['CAT', 'SUN', 'MAP'], target: 'SUN', from: [0, 1], to: [2, 1], preFound: [{ word: 'CAT', from: [1, 2], to: [1, 4] }] },
       ];
+    case 'oddone': {
+      const tile = { w: 140, h: 76, font: 20 };
+      const mk = (set: typeof ODD_EASY[number], at: number, text: string): TapStep => {
+        const words = [...set.words[lang]];
+        words.splice(at, 0, set.odd[lang]);
+        return { kind: 'tap', cols: 2, tile, cells: words.map((label) => ({ label })), targets: [at], text };
+      };
+      return [mk(ODD_EASY[0], 3, t('tut.oo.1')), mk(ODD_MEDIUM[1], 1, t('tut.oo.2'))];
+    }
+    case 'sentence': {
+      const tile = { w: 100, h: 58, font: 17 };
+      const mk = (words: string[], order: number[], text: string): TapStep => ({
+        kind: 'tap', cols: order.length > 3 ? 2 : 3, tile: order.length > 3 ? { ...tile, w: 140 } : tile,
+        cells: order.map((k) => ({ label: words[k] })), targets: words.map((_, k) => order.indexOf(k)), text,
+      });
+      const pool = SENTENCES[lang];
+      const a = pool.find((x) => x.words.length === 3) ?? pool[0];
+      const b = pool.find((x) => x.words.length === 4) ?? pool[1];
+      return [mk(a.words, [2, 0, 1], t('tut.sb.1')), mk(b.words, [3, 1, 0, 2], t('tut.sb.2'))];
+    }
     default:
       return [];
   }
@@ -138,6 +161,8 @@ function TapView({ step, onSolved, onMiss, setText }: StepProps<TapStep>) {
   const [bad, setBad] = useState<number | null>(null);
   const [shake, runShake] = useShake();
   const S = step.cells.length > 4 || (step.flashCells && phase === 'flash') ? 78 : 92;
+  const W = step.tile?.w ?? S;
+  const H = step.tile?.h ?? S;
   const G = 12;
 
   useEffect(() => {
@@ -169,7 +194,7 @@ function TapView({ step, onSolved, onMiss, setText }: StepProps<TapStep>) {
 
   const cells = phase === 'flash' && step.flashCells ? step.flashCells : step.cells;
   const cols = phase === 'flash' && step.flashCells ? step.flashCells.length : step.cols;
-  const width = cols * S + (cols - 1) * G;
+  const width = cols * W + (cols - 1) * G;
 
   return (
     <Animated.View style={{ width, transform: [{ translateX: shake }] }}>
@@ -181,11 +206,11 @@ function TapView({ step, onSolved, onMiss, setText }: StepProps<TapStep>) {
             <Pressable
               key={`${phase}-${i}`}
               onPress={() => tap(i)}
-              style={[styles.cell, { width: S, height: S }, lit && styles.cellLit, ok && styles.cellOk, bad === i && styles.cellBad]}
+              style={[styles.cell, { width: W, height: H }, lit && styles.cellLit, ok && styles.cellOk, bad === i && styles.cellBad]}
               accessibilityRole="button"
               accessibilityLabel={c.label ?? c.emoji ?? `Tile ${i + 1}`}
             >
-              {c.label ? <Text style={[styles.cellText, { fontSize: S * 0.38 }, ok && { color: '#13A889' }]}>{c.label}</Text> : null}
+              {c.label ? <Text style={[styles.cellText, { fontSize: step.tile?.font ?? S * 0.38 }, ok && { color: '#13A889' }]}>{c.label}</Text> : null}
               {c.emoji ? <Text style={{ fontSize: S * 0.46 }}>{c.emoji}</Text> : null}
               {ok && <View style={styles.check}><Ionicons name="checkmark" size={11} color="#fff" /></View>}
             </Pressable>
@@ -193,7 +218,7 @@ function TapView({ step, onSolved, onMiss, setText }: StepProps<TapStep>) {
         })}
       </View>
       {phase === 'play' && next !== undefined && (
-        <View pointerEvents="none" style={{ position: 'absolute', left: (next % cols) * (S + G) + S * 0.3, top: Math.floor(next / cols) * (S + G) + S * 0.45 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', left: (next % cols) * (W + G) + W * 0.5 - 20, top: Math.floor(next / cols) * (H + G) + H * 0.45 }}>
           <Hand />
         </View>
       )}
@@ -291,8 +316,8 @@ function DragView({ step, onSolved, onMiss }: StepProps<DragStep>) {
 // ---------- Shell ----------
 
 export default function GameTutorial({ id, onDone, onExit }: { id: TutorialId; onDone: () => void; onExit: () => void }) {
-  const { t } = useT();
-  const steps = stepsFor(id, t);
+  const { t, lang } = useT();
+  const steps = stepsFor(id, t, lang);
   const game = GAMES.find((g) => g.id === id);
   const [index, setIndex] = useState(0);
   const [status, setStatus] = useState<'idle' | 'miss' | 'ok'>('idle');

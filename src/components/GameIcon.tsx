@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 export const GAME_BG: Record<string, string> = {
   pattern: '#2563F5', colorclash: '#FF6A4D', echo: '#15B79E', numberorder: '#F5A00B',
   wordsearch: '#1D6FF2', memorytest: '#7C4DF0', talk: '#9B5CF6',
+  oddone: '#E04F8B', sentence: '#2F9E62',
 };
 
 /** Flat, drawn icon for each game (scales with `size`). */
@@ -36,6 +37,28 @@ export default function GameIcon({ id, size = 64 }: { id: string; size?: number 
     inner = (
       <View style={{ transform: [{ rotate: '-35deg' }], borderWidth: 2 * s, borderColor: '#fff', borderRadius: 6 * s, paddingHorizontal: 4 * s, paddingVertical: 2 * s }}>
         <Text style={{ color: '#fff', fontSize: 9 * s, fontWeight: '800', letterSpacing: 1 }}>WORD</Text>
+      </View>
+    );
+  } else if (id === 'oddone') {
+    const c = 13 * s;
+    inner = (
+      <View style={{ width: c * 2 + 5 * s, flexDirection: 'row', flexWrap: 'wrap', gap: 5 * s }}>
+        {[0, 1, 2, 3].map((i) => (
+          <View key={i} style={{ width: c, height: c, borderRadius: i === 3 ? c / 2 : 3 * s, backgroundColor: i === 3 ? '#FFD84D' : '#fff' }} />
+        ))}
+      </View>
+    );
+  } else if (id === 'sentence') {
+    inner = (
+      <View style={{ gap: 4 * s }}>
+        <View style={{ flexDirection: 'row', gap: 4 * s }}>
+          <View style={{ width: 14 * s, height: 9 * s, borderRadius: 3 * s, backgroundColor: '#fff' }} />
+          <View style={{ width: 20 * s, height: 9 * s, borderRadius: 3 * s, backgroundColor: '#fff' }} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: 4 * s }}>
+          <View style={{ width: 22 * s, height: 9 * s, borderRadius: 3 * s, backgroundColor: 'rgba(255,255,255,0.6)' }} />
+          <View style={{ width: 12 * s, height: 9 * s, borderRadius: 3 * s, backgroundColor: '#FFD84D' }} />
+        </View>
       </View>
     );
   } else if (id === 'memorytest') {

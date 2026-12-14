@@ -35,6 +35,10 @@ import EchoIntroScreen from '../screens/echo/EchoIntroScreen';
 import EchoGameScreen from '../screens/echo/EchoGameScreen';
 import WordSearchIntroScreen from '../screens/wordsearch/WordSearchIntroScreen';
 import WordSearchGameScreen from '../screens/wordsearch/WordSearchGameScreen';
+import OddOneOutIntroScreen from '../screens/language/OddOneOutIntroScreen';
+import OddOneOutGameScreen from '../screens/language/OddOneOutGameScreen';
+import SentenceIntroScreen from '../screens/language/SentenceIntroScreen';
+import SentenceGameScreen from '../screens/language/SentenceGameScreen';
 import { withTutorial } from './withTutorial';
 import SpeechIntroScreen from '../screens/speech/SpeechIntroScreen';
 import MicPermissionScreen from '../screens/speech/MicPermissionScreen';
@@ -47,6 +51,8 @@ const ColorClashGame = withTutorial('colorclash', ColorClashGameScreen);
 const NumberOrderGame = withTutorial('numberorder', NumberOrderGameScreen);
 const EchoGame = withTutorial('echo', EchoGameScreen);
 const WordSearchGame = withTutorial('wordsearch', WordSearchGameScreen);
+const OddOneOutGame = withTutorial('oddone', OddOneOutGameScreen);
+const SentenceGame = withTutorial('sentence', SentenceGameScreen);
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -132,6 +138,10 @@ export default function RootNavigator() {
       <Stack.Screen name="EchoGame" component={EchoGame} options={game} />
       <Stack.Screen name="WordSearchIntro" component={WordSearchIntroScreen} />
       <Stack.Screen name="WordSearchGame" component={WordSearchGame} options={game} />
+      <Stack.Screen name="OddOneOutIntro" component={OddOneOutIntroScreen} />
+      <Stack.Screen name="OddOneOutGame" component={OddOneOutGame} options={game} />
+      <Stack.Screen name="SentenceIntro" component={SentenceIntroScreen} />
+      <Stack.Screen name="SentenceGame" component={SentenceGame} options={game} />
       <Stack.Screen name="SpeechIntro" component={SpeechIntroScreen} />
       <Stack.Screen name="MicPermission" component={MicPermissionScreen} />
       <Stack.Screen name="SpeechTest" component={SpeechTestScreen} options={{ gestureEnabled: false }} />

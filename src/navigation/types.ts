@@ -33,6 +33,10 @@ export type RootStackParamList = {
   EchoGame: GameParams;
   WordSearchIntro: undefined;
   WordSearchGame: GameParams;
+  OddOneOutIntro: undefined;
+  OddOneOutGame: GameParams;
+  SentenceIntro: undefined;
+  SentenceGame: GameParams;
   GameDetail: { id: string };
   SpeechIntro: undefined;
   MicPermission: undefined;
@@ -41,7 +45,7 @@ export type RootStackParamList = {
   ComingSoon: { title: string };
 };
 
-export type GameRoute = 'PatternIntro' | 'ColorClashIntro' | 'NumberOrderIntro' | 'EchoIntro' | 'WordSearchIntro' | 'MemoryTest' | 'SpeechIntro';
+export type GameRoute = 'PatternIntro' | 'ColorClashIntro' | 'NumberOrderIntro' | 'EchoIntro' | 'WordSearchIntro' | 'OddOneOutIntro' | 'SentenceIntro' | 'MemoryTest' | 'SpeechIntro';
 
 export type RootProps<T extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, T>;
 

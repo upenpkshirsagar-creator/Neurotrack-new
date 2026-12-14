@@ -9,7 +9,7 @@ const DAYS_KEY = 'neurotrack:games:days';
 const LOG_KEY = 'neurotrack:games:log';
 
 /** Reference "very good" score per game, used to map raw scores to 0–100. */
-export const GAME_REF: Record<string, number> = { pattern: 220, colorclash: 2400, numberorder: 1100, echo: 900, wordsearch: 1000 };
+export const GAME_REF: Record<string, number> = { pattern: 220, colorclash: 2400, numberorder: 1100, echo: 900, wordsearch: 1000, oddone: 1200, sentence: 1100 };
 
 export function dayKey(d: Date = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
