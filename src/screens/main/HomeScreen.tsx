@@ -156,9 +156,8 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
             </View>
           </Pressable>
 
-        </FadeIn>
-
-        <View style={styles.cards}>
+          <View style={styles.exSep} />
+          <View style={styles.cards}>
           {plan.map((g, i) => {
             const done = isDone(g);
             return (
@@ -166,7 +165,7 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
                 <Pressable
                   onPress={() => openGame(g)}
                   unstable_pressDelay={120}
-                  style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+                  style={({ pressed }) => [styles.card, i > 0 && styles.cardDivider, pressed && styles.cardPressed]}
                   accessibilityRole="button"
                   accessibilityLabel={t(`game.${g.id}.title`)}
                 >
@@ -185,7 +184,8 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
               </FadeIn>
             );
           })}
-        </View>
+          </View>
+        </FadeIn>
 
 
         <FadeIn delay={200}>
@@ -239,9 +239,11 @@ const styles = StyleSheet.create({
     height: 48, minWidth: 200, paddingHorizontal: 32, borderRadius: 999, marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
   },
   startText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  cards: { gap: 10, marginTop: 14 },
-  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 16, padding: 12, shadowColor: '#3B2E8F', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
-  cardPressed: { backgroundColor: '#F5F8FF', transform: [{ scale: 0.985 }] },
+  exSep: { alignSelf: 'stretch', height: 1, backgroundColor: '#ECEFF5', marginTop: 22, marginBottom: 6 },
+  cards: { alignSelf: 'stretch' },
+  card: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 4 },
+  cardDivider: { borderTopWidth: 1, borderTopColor: '#F0F2F7' },
+  cardPressed: { backgroundColor: '#F5F8FF' },
   cardTitle: { fontSize: 17, fontWeight: '600', color: INK },
   cardDesc: { fontSize: 13, lineHeight: 18, color: '#667085', marginTop: 4 },
   doneTag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 3, backgroundColor: '#12B76A', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6 },
