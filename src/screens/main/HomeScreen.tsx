@@ -29,10 +29,13 @@ const CARD = {
 };
 
 /** Segmented progress ring with the breathing brain badge in the middle. */
+/** Segmented ring (one flat segment per game) around the brain badge. */
 function WorkoutRing({ done, total, size = 164 }: { done: number; total: number; size?: number }) {
-  const r = (size - 11) / 2;
+  const sw = Math.round(size * 0.13);
+  const r = (size - sw) / 2;
   const circ = 2 * Math.PI * r;
-  const seg = ((360 / total - 16) / 360) * circ;
+  const gapDeg = 3;
+  const seg = ((360 / total - gapDeg) / 360) * circ;
   const breathe = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
@@ -42,7 +45,7 @@ function WorkoutRing({ done, total, size = 164 }: { done: number; total: number;
     loop.start();
     return () => loop.stop();
   }, [breathe]);
-  const inner = size * 0.64;
+  const inner = size * 0.58;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
@@ -50,15 +53,15 @@ function WorkoutRing({ done, total, size = 164 }: { done: number; total: number;
           <Circle
             key={i}
             cx={size / 2} cy={size / 2} r={r}
-            stroke={i < done ? colors.primary : '#E3E8F3'}
-            strokeWidth={11} strokeLinecap="round" fill="none"
+            stroke={i < done ? colors.primary : '#E9ECF2'}
+            strokeWidth={sw} strokeLinecap="butt" fill="none"
             strokeDasharray={`${seg} ${circ - seg}`}
-            rotation={-90 + i * (360 / total) + 8}
+            rotation={-90 - 360 / total / 2 + i * (360 / total) + gapDeg / 2}
             origin={`${size / 2}, ${size / 2}`}
           />
         ))}
       </Svg>
-      <Animated.View style={{ transform: [{ scale: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] }) }] }}>
+      <Animated.View style={{ transform: [{ scale: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] }}>
         <BrainBadge size={inner} trophy={done >= total} />
       </Animated.View>
     </View>
@@ -188,7 +191,7 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
             </LinearGradient>
           </Pressable>
 
-          <Text style={styles.exTitle}>{t('home.today')}</Text>
+          <View style={styles.exSep} />
           {plan.map((g, i) => {
             const done = isDone(g);
             return (
@@ -273,7 +276,7 @@ const styles = StyleSheet.create({
     shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 5,
   },
   startText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  exTitle: { alignSelf: 'flex-start', fontSize: 18, fontWeight: '700', color: INK, marginTop: 24, marginBottom: 6 },
+  exSep: { alignSelf: 'stretch', height: 1, backgroundColor: '#ECEFF5', marginTop: 22, marginBottom: 4 },
   exRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', paddingVertical: 12 },
   exDivider: { borderTopWidth: 1, borderTopColor: '#F0F2F7' },
   exIconWrap: { borderRadius: 14, overflow: 'hidden' },
