@@ -9,7 +9,6 @@ import { colors, ctaShadow } from '../../theme';
 import { FadeIn, nativeDriver } from '../../components/ui';
 import GameIcon from '../../components/GameIcon';
 import BrainBadge from '../../components/BrainBadge';
-import ArrowButton from '../../components/ArrowButton';
 import { Game, GAMES } from '../../data/games';
 import {
   dayKey, dayStreak, GameStats, loadGameStats, loadPlayDays,
@@ -23,7 +22,6 @@ const SUB = '#667085';
 // Ordered so any 5 in a row mix skills (never more than 2 language games).
 const POOL = ['pattern', 'oddone', 'colorclash', 'sentence', 'echo', 'wordsearch', 'numberorder'];
 const PLAN_SIZE = 5;
-const titleCase = (s: string) => s.split(' ').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
 
 const CARD = {
   backgroundColor: '#fff', shadowColor: '#1F3A8A', shadowOpacity: 0.08, shadowRadius: 16,
@@ -158,38 +156,36 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
             </View>
           </Pressable>
 
-          <View style={styles.exSep} />
+        </FadeIn>
+
+        <View style={styles.cards}>
           {plan.map((g, i) => {
             const done = isDone(g);
             return (
-              <Pressable
-                key={g.id}
-                onPress={() => openGame(g)}
-                style={[styles.exRow, i > 0 && styles.exDivider]}
-                accessibilityRole="button"
-                accessibilityLabel={t(`game.${g.id}.title`)}
-              >
-                {({ pressed }) => (
-                <>
-                <View style={[styles.exIconWrap, done && { opacity: 0.55 }]}><GameIcon id={g.id} size={48} /></View>
-                <View style={{ flex: 1, marginLeft: 14 }}>
-                  <Text style={[styles.exName, done && { color: SUB }]}>{t(`game.${g.id}.title`)}</Text>
-                  <Text style={styles.exSkill}>{titleCase(t(`skill.${g.skill}`))}</Text>
-                </View>
-                {done ? (
-                  <View style={styles.doneTag}>
-                    <Ionicons name="checkmark" size={14} color="#fff" />
-                    <Text style={styles.doneText}>{t('home.doneTag')}</Text>
+              <FadeIn key={g.id} delay={140 + i * 45} from={10}>
+                <Pressable
+                  onPress={() => openGame(g)}
+                  unstable_pressDelay={120}
+                  style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(`game.${g.id}.title`)}
+                >
+                  <View style={done && { opacity: 0.55 }}><GameIcon id={g.id} size={64} /></View>
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <Text style={[styles.cardTitle, done && { color: SUB }]}>{t(`game.${g.id}.title`)}</Text>
+                    <Text style={styles.cardDesc} numberOfLines={2}>{t(`game.${g.id}.desc`)}</Text>
+                    {done && (
+                      <View style={styles.doneTag}>
+                        <Ionicons name="checkmark" size={12} color="#fff" />
+                        <Text style={styles.doneText}>{t('home.doneTag')}</Text>
+                      </View>
+                    )}
                   </View>
-                ) : (
-                  <ArrowButton active={pressed} />
-                )}
-                </>
-                )}
-              </Pressable>
+                </Pressable>
+              </FadeIn>
             );
           })}
-        </FadeIn>
+        </View>
 
 
         <FadeIn delay={200}>
@@ -243,13 +239,12 @@ const styles = StyleSheet.create({
     height: 48, minWidth: 200, paddingHorizontal: 32, borderRadius: 999, marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
   },
   startText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  exSep: { alignSelf: 'stretch', height: 1, backgroundColor: '#ECEFF5', marginTop: 22, marginBottom: 4 },
-  exRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', paddingVertical: 12 },
-  exDivider: { borderTopWidth: 1, borderTopColor: '#F0F2F7' },
-  exIconWrap: { borderRadius: 14, overflow: 'hidden' },
-  exName: { fontSize: 16, fontWeight: '600', color: INK },
-  exSkill: { fontSize: 13, color: SUB, marginTop: 3 },
-  doneTag: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#12B76A', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
+  cards: { gap: 10, marginTop: 14 },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 16, padding: 12, shadowColor: '#3B2E8F', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+  cardPressed: { backgroundColor: '#F5F8FF', transform: [{ scale: 0.985 }] },
+  cardTitle: { fontSize: 17, fontWeight: '600', color: INK },
+  cardDesc: { fontSize: 13, lineHeight: 18, color: '#667085', marginTop: 4 },
+  doneTag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 3, backgroundColor: '#12B76A', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6 },
   doneText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   tip: { ...CARD, flexDirection: 'row', alignItems: 'center', borderRadius: 20, padding: 16, marginTop: 14, shadowOpacity: 0.05, backgroundColor: '#FFFBEB' },
   tipIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFF1C2', alignItems: 'center', justifyContent: 'center' },

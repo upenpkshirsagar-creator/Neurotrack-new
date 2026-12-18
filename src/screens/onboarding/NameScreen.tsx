@@ -64,7 +64,7 @@ export default function NameScreen({ navigation }: RootProps<'Name'>) {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, marginBottom: 28 },
   skip: { color: colors.cta, fontSize: 15, fontWeight: '600' },
-  badge: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#EEEBFF', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  badge: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#E8F0FF', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   title: { fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -0.4 },
   sub: { fontSize: 15, lineHeight: 22, color: '#5F6680', marginTop: 8 },
   input: {

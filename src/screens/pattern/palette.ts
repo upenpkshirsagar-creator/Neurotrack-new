@@ -1,6 +1,6 @@
 /** Palette shared by the brain-game screens. */
 export const P = {
-  indigo: '#5B4BFF',
+  indigo: '#1F6BFF',
   indigoSoft: '#E5E1FA',
   indigoLight: '#7F74FF',
   red: '#FF5A64',

@@ -2,7 +2,7 @@
 export const colors = {
   primary: '#1F6BFF',
   /** Every call-to-action button uses this colour, as a pill with a soft 15% shadow. */
-  cta: '#5B4BFF',
+  cta: '#1F6BFF',
   primarySoft: '#E8F0FF',
   purple: '#6D3FF0',
   purpleDark: '#5427D9',
@@ -44,7 +44,7 @@ export const type = {
 
 /** Shared shadow for call-to-action pills (15% opacity). */
 export const ctaShadow = {
-  shadowColor: '#5B4BFF',
+  shadowColor: '#1F6BFF',
   shadowOpacity: 0.15,
   shadowRadius: 12,
   shadowOffset: { width: 0, height: 6 },

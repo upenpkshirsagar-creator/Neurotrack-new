@@ -178,7 +178,7 @@ export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
             </View>
             <View style={styles.rowDividerTop} />
             <View style={[styles.row, styles.rowDivider]}>
-              <View style={[styles.rowIcon, { backgroundColor: '#EEEBFF' }]}>
+              <View style={[styles.rowIcon, { backgroundColor: '#E8F0FF' }]}>
                 <Ionicons name="leaf-outline" size={18} color={colors.cta} />
               </View>
               <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
