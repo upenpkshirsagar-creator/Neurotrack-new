@@ -20,7 +20,9 @@ import type { TabProps } from '../../navigation/types';
 
 const INK = '#101536';
 const SUB = '#667085';
-const POOL = ['pattern', 'colorclash', 'numberorder', 'echo'];
+// Ordered so any 5 in a row mix skills (never more than 2 language games).
+const POOL = ['pattern', 'oddone', 'colorclash', 'sentence', 'echo', 'wordsearch', 'numberorder'];
+const PLAN_SIZE = 5;
 const titleCase = (s: string) => s.split(' ').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
 
 const CARD = {
@@ -88,7 +90,7 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
 
   // Daily plan rotates through the pool by day of year.
   const doy = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
-  const plan = [0, 1, 2].map((i) => GAMES.find((g) => g.id === POOL[(doy + i) % POOL.length])!) as Game[];
+  const plan = Array.from({ length: PLAN_SIZE }, (_, i) => i).map((i) => GAMES.find((g) => g.id === POOL[(doy + i) % POOL.length])!) as Game[];
   const isDone = (g: Game) => !!stats[g.id] && dayKey(new Date(stats[g.id].lastPlayed)) === today;
   const doneCount = plan.filter(isDone).length;
   const total = plan.length;
