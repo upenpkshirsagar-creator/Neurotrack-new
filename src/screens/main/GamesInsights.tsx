@@ -9,7 +9,7 @@ import { gameSkillScore, GameStats, PlayLogEntry, weekDays } from '../../data/ga
 import { useT } from '../../i18n';
 
 const SKILL_COLOR: Record<string, string> = { memory: '#5B4CFF', focus: '#FF6A4D', speed: '#F5A00B', working: '#15B79E' };
-const PLAYABLE = ['pattern', 'colorclash', 'numberorder', 'echo', 'wordsearch', 'oddone', 'sentence'];
+const PLAYABLE = ['pattern', 'colorclash', 'numberorder', 'echo', 'wordsearch', 'oddone', 'sentence', 'pairs'];
 
 /** Brain-game section of Insights: skill bars, weekly activity and per-game history. */
 export default function GamesInsights({ stats, log, onOpen }: { stats: GameStats; log: PlayLogEntry[]; onOpen: (id: string) => void }) {

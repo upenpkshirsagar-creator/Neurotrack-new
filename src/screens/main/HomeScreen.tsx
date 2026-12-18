@@ -20,7 +20,7 @@ import type { TabProps } from '../../navigation/types';
 const INK = '#101536';
 const SUB = '#667085';
 // Ordered so any 5 in a row mix skills (never more than 2 language games).
-const POOL = ['pattern', 'oddone', 'colorclash', 'sentence', 'echo', 'wordsearch', 'numberorder'];
+const POOL = ['pattern', 'oddone', 'colorclash', 'sentence', 'echo', 'wordsearch', 'pairs', 'numberorder'];
 const PLAN_SIZE = 5;
 
 const CARD = {

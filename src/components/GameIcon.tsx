@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 export const GAME_BG: Record<string, string> = {
   pattern: '#2563F5', colorclash: '#FF6A4D', echo: '#15B79E', numberorder: '#F5A00B',
   wordsearch: '#1D6FF2', memorytest: '#7C4DF0', talk: '#9B5CF6',
-  oddone: '#E04F8B', sentence: '#2F9E62',
+  oddone: '#E04F8B', sentence: '#2F9E62', pairs: '#0EA5E9',
 };
 
 /** Flat, drawn icon for each game (scales with `size`). */
@@ -59,6 +59,17 @@ export default function GameIcon({ id, size = 64 }: { id: string; size?: number 
           <View style={{ width: 22 * s, height: 9 * s, borderRadius: 3 * s, backgroundColor: 'rgba(255,255,255,0.6)' }} />
           <View style={{ width: 12 * s, height: 9 * s, borderRadius: 3 * s, backgroundColor: '#FFD84D' }} />
         </View>
+      </View>
+    );
+  } else if (id === 'pairs') {
+    const c = 14 * s;
+    inner = (
+      <View style={{ width: c * 2 + 5 * s, flexDirection: 'row', flexWrap: 'wrap', gap: 5 * s }}>
+        {[0, 1, 2, 3].map((i) => (
+          <View key={i} style={{ width: c, height: c, borderRadius: 3 * s, backgroundColor: i === 0 || i === 3 ? '#FFD84D' : 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' }}>
+            {i === 1 || i === 2 ? <Text style={{ color: '#0EA5E9', fontSize: 9 * s, fontWeight: '900' }}>?</Text> : null}
+          </View>
+        ))}
       </View>
     );
   } else if (id === 'memorytest') {

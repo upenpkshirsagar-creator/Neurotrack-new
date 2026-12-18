@@ -34,6 +34,8 @@ import NumberOrderIntroScreen from '../screens/numberorder/NumberOrderIntroScree
 import NumberOrderGameScreen from '../screens/numberorder/NumberOrderGameScreen';
 import EchoIntroScreen from '../screens/echo/EchoIntroScreen';
 import EchoGameScreen from '../screens/echo/EchoGameScreen';
+import PairsIntroScreen from '../screens/pairs/PairsIntroScreen';
+import PairsGameScreen from '../screens/pairs/PairsGameScreen';
 import WordSearchIntroScreen from '../screens/wordsearch/WordSearchIntroScreen';
 import WordSearchGameScreen from '../screens/wordsearch/WordSearchGameScreen';
 import OddOneOutIntroScreen from '../screens/language/OddOneOutIntroScreen';
@@ -51,6 +53,7 @@ const PatternGame = withTutorial('pattern', PatternGameScreen);
 const ColorClashGame = withTutorial('colorclash', ColorClashGameScreen);
 const NumberOrderGame = withTutorial('numberorder', NumberOrderGameScreen);
 const EchoGame = withTutorial('echo', EchoGameScreen);
+const PairsGame = withTutorial('pairs', PairsGameScreen);
 const WordSearchGame = withTutorial('wordsearch', WordSearchGameScreen);
 const OddOneOutGame = withTutorial('oddone', OddOneOutGameScreen);
 const SentenceGame = withTutorial('sentence', SentenceGameScreen);
@@ -138,6 +141,8 @@ export default function RootNavigator() {
       <Stack.Screen name="NumberOrderGame" component={NumberOrderGame} options={game} />
       <Stack.Screen name="EchoIntro" component={EchoIntroScreen} />
       <Stack.Screen name="EchoGame" component={EchoGame} options={game} />
+      <Stack.Screen name="PairsIntro" component={PairsIntroScreen} />
+      <Stack.Screen name="PairsGame" component={PairsGame} options={game} />
       <Stack.Screen name="WordSearchIntro" component={WordSearchIntroScreen} />
       <Stack.Screen name="WordSearchGame" component={WordSearchGame} options={game} />
       <Stack.Screen name="OddOneOutIntro" component={OddOneOutIntroScreen} />

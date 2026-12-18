@@ -22,6 +22,8 @@ type Cell = { label?: string; emoji?: string };
 type TapStep = {
   kind: 'tap'; text: string; cols: number; cells: Cell[]; targets: number[]; anyOrder?: boolean;
   flash?: number[]; flashCells?: Cell[]; flashText?: string;
+  /** Memory-pairs style: cells are shown during the flash, then hidden until tapped correctly. */
+  faceDown?: boolean;
   /** Wide word tiles instead of square ones. */
   tile?: { w: number; h: number; font: number };
 };
@@ -87,6 +89,13 @@ function stepsFor(id: TutorialId, t: (k: string, v?: Record<string, string | num
         cells: [{ emoji: '🎸' }, { emoji: '🔑' }, { emoji: '🚲' }, { emoji: '☂️' }, { emoji: '🍌' }, { emoji: '🍎' }],
         targets: [1, 3, 5], anyOrder: true,
         flashText: t('tut.mt.watch'), text: t('tut.mt.tap'),
+      }];
+    case 'pairs':
+      return [{
+        kind: 'tap', cols: 3, faceDown: true, flash: [0, 1, 2, 3, 4, 5],
+        cells: [{ emoji: '🎸' }, { emoji: '🔭' }, { emoji: '📷' }, { emoji: '📷' }, { emoji: '🔭' }, { emoji: '🎸' }],
+        targets: [0, 5, 2, 3],
+        flashText: t('tut.pc.watch'), text: t('tut.pc.tap'),
       }];
     case 'wordsearch':
       return [
@@ -200,18 +209,19 @@ function TapView({ step, onSolved, onMiss, setText }: StepProps<TapStep>) {
     <Animated.View style={{ width, transform: [{ translateX: shake }] }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: G }}>
         {cells.map((c, i) => {
-          const lit = phase === 'flash' && !step.flashCells && step.flash?.includes(i);
+          const lit = phase === 'flash' && !step.flashCells && !step.faceDown && step.flash?.includes(i);
+          const hidden = step.faceDown && phase === 'play' && !done.includes(i);
           const ok = phase === 'play' && done.includes(i);
           return (
             <Pressable
               key={`${phase}-${i}`}
               onPress={() => tap(i)}
-              style={[styles.cell, { width: W, height: H }, lit && styles.cellLit, ok && styles.cellOk, bad === i && styles.cellBad]}
+              style={[styles.cell, { width: W, height: H }, lit && styles.cellLit, hidden && styles.cellBack, ok && styles.cellOk, bad === i && styles.cellBad]}
               accessibilityRole="button"
               accessibilityLabel={c.label ?? c.emoji ?? `Tile ${i + 1}`}
             >
               {c.label ? <Text style={[styles.cellText, { fontSize: step.tile?.font ?? S * 0.38 }, ok && { color: '#13A889' }]}>{c.label}</Text> : null}
-              {c.emoji ? <Text style={{ fontSize: S * 0.46 }}>{c.emoji}</Text> : null}
+              {hidden ? <Text style={{ fontSize: S * 0.4, fontWeight: '800', color: '#fff' }}>?</Text> : c.emoji ? <Text style={{ fontSize: S * 0.46 }}>{c.emoji}</Text> : null}
               {ok && <View style={styles.check}><Ionicons name="checkmark" size={11} color="#fff" /></View>}
             </Pressable>
           );
@@ -438,6 +448,7 @@ const styles = StyleSheet.create({
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   cell: { ...shadow, backgroundColor: '#fff', borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#ECEEF5' },
   cellLit: { backgroundColor: P.indigo, borderColor: P.indigo },
+  cellBack: { backgroundColor: '#0EA5E9', borderColor: '#38BDF8' },
   cellOk: { backgroundColor: '#E6F8F2', borderColor: '#A6E6D2' },
   cellBad: { backgroundColor: '#FFF1F1', borderColor: '#F97066', borderWidth: 2 },
   cellText: { fontWeight: '800', color: INK },
