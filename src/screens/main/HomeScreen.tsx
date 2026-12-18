@@ -12,7 +12,7 @@ import BrainBadge from '../../components/BrainBadge';
 import ArrowButton from '../../components/ArrowButton';
 import { Game, GAMES } from '../../data/games';
 import {
-  dayKey, dayStreak, gameSkillScore, GameStats, loadGameStats, loadPlayDays, loadPlayLog, PlayLogEntry, weekDays,
+  dayKey, dayStreak, GameStats, loadGameStats, loadPlayDays,
 } from '../../data/gameStats';
 import { useApp, DEFAULT_NAME } from '../../state/AppContext';
 import { LANGS, useT } from '../../i18n';
@@ -75,13 +75,11 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
   const { user, memoryResults, speechResults } = useApp();
   const [stats, setStats] = useState<GameStats>({});
   const [days, setDays] = useState<string[]>([]);
-  const [log, setLog] = useState<PlayLogEntry[]>([]);
   const [langOpen, setLangOpen] = useState(false);
 
   useFocusEffect(useCallback(() => {
     loadGameStats().then(setStats);
     loadPlayDays().then(setDays);
-    loadPlayLog().then(setLog);
   }, []));
 
   const now = new Date();
@@ -99,12 +97,6 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
   const testDays = [...memoryResults, ...speechResults].map((r) => dayKey(new Date(r.date)));
   const allDays = new Set([...days, ...testDays]);
   const streak = dayStreak([...allDays]);
-  const week = weekDays(now);
-  const gamesThisWeek = log.filter((l) => week.includes(l.d)).length + testDays.filter((d) => week.includes(d)).length;
-  const activeDays = week.filter((d) => allDays.has(d)).length;
-  const best = GAMES.map((g) => ({ g, s: gameSkillScore(g.id, stats[g.id]) }))
-    .filter((x) => x.s !== null)
-    .sort((a, b) => (b.s as number) - (a.s as number))[0];
   const tips = list('home.tips');
   const tip = tips[(now.getDate() + now.getMonth() * 31) % Math.max(1, tips.length)];
   const dateStr = `${list('days.long')[now.getDay()]}, ${now.getDate()} ${list('months')[now.getMonth()]}`;
@@ -141,34 +133,7 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
           <Text style={styles.date}>{dateStr}</Text>
         </FadeIn>
 
-        <FadeIn delay={50}>
-          <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitle}>{t('home.week')}</Text>
-            <Pressable onPress={() => navigation.navigate('Insights')} hitSlop={8} style={styles.link}>
-              <Text style={styles.linkText}>{t('home.seeInsights')}</Text>
-              <Ionicons name="arrow-forward" size={15} color={colors.primary} />
-            </Pressable>
-          </View>
-          <View style={styles.weekRow}>
-            <View style={styles.weekCard}>
-              <Ionicons name="game-controller-outline" size={20} color={colors.primary} />
-              <Text style={styles.weekVal}>{gamesThisWeek}</Text>
-              <Text style={styles.weekLabel}>{t('home.gamesPlayed')}</Text>
-            </View>
-            <View style={styles.weekCard}>
-              <Ionicons name="calendar-outline" size={20} color="#16A870" />
-              <Text style={styles.weekVal}>{activeDays}<Text style={styles.weekOf}>/7</Text></Text>
-              <Text style={styles.weekLabel}>{t('home.activeDays')}</Text>
-            </View>
-            <View style={styles.weekCard}>
-              <Ionicons name="ribbon-outline" size={20} color="#F59E0B" />
-              <Text style={[styles.weekVal, { fontSize: 15, marginTop: 12, marginBottom: 3 }]} numberOfLines={1}>
-                {best ? t(`skill.${best.g.skill}`) : '–'}
-              </Text>
-              <Text style={styles.weekLabel}>{t('home.bestSkill')}</Text>
-            </View>
-          </View>
-        </FadeIn>
+
 
         <FadeIn delay={100} style={styles.workout}>
           <WorkoutRing done={doneCount} total={total} />
@@ -286,15 +251,6 @@ const styles = StyleSheet.create({
   exSkill: { fontSize: 13, color: SUB, marginTop: 3 },
   doneTag: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#12B76A', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
   doneText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20, marginBottom: 12 },
-  sectionTitle: { fontSize: 19, fontWeight: '700', color: INK },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  linkText: { fontSize: 14, fontWeight: '600', color: colors.primary },
-  weekRow: { flexDirection: 'row', gap: 10 },
-  weekCard: { ...CARD, flex: 1, borderRadius: 20, padding: 14, shadowOpacity: 0.05 },
-  weekVal: { fontSize: 24, fontWeight: '800', color: INK, marginTop: 6 },
-  weekOf: { fontSize: 15, color: SUB, fontWeight: '600' },
-  weekLabel: { fontSize: 12, color: SUB, marginTop: 2 },
   tip: { ...CARD, flexDirection: 'row', alignItems: 'center', borderRadius: 20, padding: 16, marginTop: 14, shadowOpacity: 0.05, backgroundColor: '#FFFBEB' },
   tipIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFF1C2', alignItems: 'center', justifyContent: 'center' },
   tipTitle: { fontSize: 13, fontWeight: '700', color: '#B45309' },
