@@ -1,17 +1,18 @@
 import React, { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { FadeIn } from '../../components/ui';
+import { Button, FadeIn } from '../../components/ui';
+import { isRelaxed, setRelaxed } from '../../data/settings';
 import BrainMark from '../../components/BrainMark';
 import { img } from '../../components/illustrations';
 import { useConfirm } from '../../components/confirm';
 import { clearGameHistory, dayKey, dayStreak, GameStats, loadGameStats, loadPlayDays } from '../../data/gameStats';
 import { resetTutorials } from '../../data/tutorial';
 import { colors, radius, shadow, type } from '../../theme';
-import { useApp, DEFAULT_NAME } from '../../state/AppContext';
+import { useApp, firstName } from '../../state/AppContext';
 import { LANGS, useT } from '../../i18n';
 import type { TabProps } from '../../navigation/types';
 
@@ -55,7 +56,11 @@ function Row({ icon, tint, soft, label, sub, value, onPress, danger, last, chevr
 }
 
 export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
-  const { user, memoryResults, speechResults, signOut, resetAll } = useApp();
+  const { user, memoryResults, speechResults, signOut, resetAll, setName } = useApp();
+  const [relaxed, setRelaxedState] = useState(isRelaxed);
+  const [editing, setEditing] = useState<string | null>(null);
+  const toggleRelaxed = (v: boolean) => { setRelaxedState(v); setRelaxed(v); };
+  const saveName = () => { if (editing?.trim()) setName(editing); setEditing(null); };
   const { t, lang, setLang } = useT();
   const ask = useConfirm();
   const [stats, setStats] = useState<GameStats>({});
@@ -73,7 +78,7 @@ export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
   };
 
   const isGuest = !user || user.provider === 'guest';
-  const name = user?.name || DEFAULT_NAME;
+  const name = (firstName(user) ? user?.name?.trim() : null) || t('prof.guest');
   const testDays = [...memoryResults, ...speechResults].map((r) => dayKey(new Date(r.date)));
   const streak = dayStreak([...new Set([...days, ...testDays])]);
   const plays = Object.values(stats).reduce((s, g) => s + g.plays, 0) + memoryResults.length + speechResults.length;
@@ -111,7 +116,10 @@ export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
                 <Image source={img.homeAvatar} style={styles.avatar} />
               </View>
               <View style={{ flex: 1, marginLeft: 14 }}>
-                <Text style={styles.name}>{name}</Text>
+                <Pressable onPress={() => setEditing(firstName(user) ? user?.name ?? '' : '')} hitSlop={8} style={styles.nameRow} accessibilityRole="button" accessibilityLabel={t('prof.editName')}>
+                  <Text style={styles.name} numberOfLines={1}>{name}</Text>
+                  <View style={styles.pencil}><Ionicons name="pencil" size={12} color="#fff" /></View>
+                </Pressable>
                 <View style={styles.badge}>
                   <Ionicons name={isGuest ? 'person-outline' : 'shield-checkmark'} size={12} color="#fff" />
                   <Text style={styles.badgeText}> {isGuest ? t('prof.guest') : provider}</Text>
@@ -169,6 +177,22 @@ export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
               </View>
             </View>
             <View style={styles.rowDividerTop} />
+            <View style={[styles.row, styles.rowDivider]}>
+              <View style={[styles.rowIcon, { backgroundColor: '#EEEBFF' }]}>
+                <Ionicons name="leaf-outline" size={18} color={colors.cta} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
+                <Text style={styles.rowLabel}>{t('set.relaxed')}</Text>
+                <Text style={styles.rowSub}>{t('set.relaxedSub')}</Text>
+              </View>
+              <Switch
+                value={relaxed}
+                onValueChange={toggleRelaxed}
+                trackColor={{ false: '#D0D5DD', true: colors.cta }}
+                thumbColor="#fff"
+                accessibilityLabel={t('set.relaxed')}
+              />
+            </View>
             <Row icon="school-outline" tint="#0E9C84" soft="#DDF6F0" label={t('prof.tutorials')} sub={t('prof.tutorialsSub')} onPress={replayTutorials} last />
           </Section>
         </FadeIn>
@@ -192,6 +216,31 @@ export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
         <Text style={styles.version}>{t('prof.version', { v: VERSION })}</Text>
       </ScrollView>
 
+      <Modal visible={editing !== null} transparent animationType="fade" onRequestClose={() => setEditing(null)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalWrap}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setEditing(null)} />
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>{t('name.title')}</Text>
+            <TextInput
+              value={editing ?? ''}
+              onChangeText={setEditing}
+              placeholder={t('name.ph')}
+              placeholderTextColor="#6E7891"
+              autoFocus
+              autoCapitalize="words"
+              maxLength={24}
+              returnKeyType="done"
+              onSubmitEditing={saveName}
+              style={styles.modalInput}
+            />
+            <Button title={t('prof.save')} disabled={!editing?.trim()} onPress={saveName} style={{ marginTop: 16 }} />
+            <Pressable onPress={() => setEditing(null)} hitSlop={8} style={{ alignSelf: 'center', marginTop: 12 }}>
+              <Text style={{ color: colors.textSecondary, fontSize: 15, fontWeight: '600' }}>{t('prof.cancel')}</Text>
+            </Pressable>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
       {notice && (
         <View pointerEvents="none" style={styles.toast}>
           <Ionicons name="checkmark-circle" size={18} color="#fff" />
@@ -210,7 +259,13 @@ const styles = StyleSheet.create({
   heroMark: { position: 'absolute', right: -14, bottom: -18 },
   avatarRing: { width: 72, height: 72, borderRadius: 36, borderWidth: 3, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   avatar: { width: 64, height: 64, borderRadius: 32 },
-  name: { color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '100%' },
+  name: { color: '#fff', fontSize: 22, fontWeight: '800', letterSpacing: -0.3, flexShrink: 1 },
+  pencil: { width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  modalWrap: { flex: 1, backgroundColor: 'rgba(16,24,40,0.45)', justifyContent: 'center', padding: 24 },
+  modalCard: { backgroundColor: '#fff', borderRadius: 24, padding: 20 },
+  modalTitle: { fontSize: 19, fontWeight: '800', color: colors.text },
+  modalInput: { marginTop: 16, height: 52, borderRadius: 14, borderWidth: 1.5, borderColor: colors.cta, paddingHorizontal: 16, fontSize: 17, fontWeight: '600', color: colors.text },
   badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, marginTop: 6 },
   badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: 22, marginBottom: 10, marginLeft: 4 },

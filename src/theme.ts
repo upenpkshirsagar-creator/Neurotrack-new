@@ -1,6 +1,8 @@
 // Design tokens sampled from the NeuroTrack Figma export.
 export const colors = {
   primary: '#1F6BFF',
+  /** Every call-to-action button uses this colour, as a pill with a soft 15% shadow. */
+  cta: '#5B4BFF',
   primarySoft: '#E8F0FF',
   purple: '#6D3FF0',
   purpleDark: '#5427D9',
@@ -10,7 +12,7 @@ export const colors = {
   border: '#E7EAF2',
   text: '#101828',
   textSecondary: '#475467',
-  muted: '#8A94A6',
+  muted: '#667085',
   success: '#12B76A',
   successSoft: '#E7F8EF',
   danger: '#F04438',
@@ -38,4 +40,13 @@ export const type = {
   body: { fontSize: 15, color: colors.textSecondary, lineHeight: 22 },
   small: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   tiny: { fontSize: 11, color: colors.muted },
+};
+
+/** Shared shadow for call-to-action pills (15% opacity). */
+export const ctaShadow = {
+  shadowColor: '#5B4BFF',
+  shadowOpacity: 0.15,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 3,
 };

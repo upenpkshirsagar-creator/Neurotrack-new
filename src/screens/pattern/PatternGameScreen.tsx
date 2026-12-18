@@ -10,6 +10,7 @@ import { loadGameStats, recordSession } from '../../data/gameStats';
 import { P } from './palette';
 import { useT } from '../../i18n';
 import type { RootProps } from '../../navigation/types';
+import { timeScale } from '../../data/settings';
 
 const LEVELS = [
   { label: 'pr.l1', tiles: 3 },
@@ -18,8 +19,8 @@ const LEVELS = [
   { label: 'pr.l4', tiles: 6 },
 ];
 const ROUNDS = LEVELS.length;
-const WATCH_SECONDS = 3;
-const ROUND_SECONDS = 30;
+const BASE_WATCH = 3;
+const BASE_ROUND = 30;
 const LAST_KEY = 'neurotrack:pattern:last';
 const LAST_MAX_KEY = 'neurotrack:pattern:lastMax';
 
@@ -42,6 +43,8 @@ function makePattern(n: number) {
 const freshTotals = () => ({ shown: 0, found: 0, score: 0, streak: 0, best: 0, maxTiles: 0, perfect: 0, start: Date.now() });
 
 export default function PatternGameScreen({ navigation }: RootProps<'PatternGame'>) {
+  const [WATCH_SECONDS] = useState(() => BASE_WATCH * timeScale());
+  const [ROUND_SECONDS] = useState(() => BASE_ROUND * timeScale());
   const { t } = useT();
   const ask = useConfirm();
   const [round, setRound] = useState(1);

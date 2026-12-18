@@ -82,7 +82,7 @@ export default function GameIntro({
           title={stat ? t('c.beatBest') : t('c.startGame')}
           variant="purple"
           onPress={onStart}
-          style={{ backgroundColor: P.indigo, marginBottom: 12 }}
+          style={{ marginBottom: 12 }}
         />
       </FadeIn>
     </Screen>

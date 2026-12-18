@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
 import { useFocusEffect } from '@react-navigation/native';
-import { colors } from '../../theme';
+import { colors, ctaShadow } from '../../theme';
 import { FadeIn, nativeDriver } from '../../components/ui';
 import GameIcon from '../../components/GameIcon';
 import BrainBadge from '../../components/BrainBadge';
@@ -14,7 +14,7 @@ import { Game, GAMES } from '../../data/games';
 import {
   dayKey, dayStreak, GameStats, loadGameStats, loadPlayDays,
 } from '../../data/gameStats';
-import { useApp, DEFAULT_NAME } from '../../state/AppContext';
+import { useApp, firstName } from '../../state/AppContext';
 import { LANGS, useT } from '../../i18n';
 import type { TabProps } from '../../navigation/types';
 
@@ -84,7 +84,7 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
 
   const now = new Date();
   const today = dayKey(now);
-  const name = user && user.provider !== 'guest' && user.name ? user.name.split(' ')[0] : DEFAULT_NAME;
+  const name = firstName(user);
 
   // Daily plan rotates through the pool by day of year.
   const doy = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
@@ -120,7 +120,7 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
               <Ionicons name="flame" size={16} color="#FF7A1A" />
             </View>
             <Text style={styles.chipText}>{streak}</Text>
-            <Ionicons name="chevron-forward" size={14} color="#98A2B3" style={{ marginLeft: 4 }} />
+            <Ionicons name="chevron-forward" size={14} color="#667085" style={{ marginLeft: 4 }} />
           </Pressable>
           <View style={{ flex: 1 }} />
           <Pressable style={styles.round} onPress={() => setLangOpen(true)} accessibilityLabel="Language" hitSlop={6}>
@@ -129,7 +129,7 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
         </View>
 
         <FadeIn>
-          <Text style={styles.hi}>{t('home.hi', { name })}</Text>
+          <Text style={styles.hi}>{name ? t('home.hi', { name }) : t('home.hiThere')}</Text>
           <Text style={styles.date}>{dateStr}</Text>
         </FadeIn>
 
@@ -150,12 +150,12 @@ export default function HomeScreen({ navigation }: TabProps<'Home'>) {
             accessibilityRole="button"
             style={({ pressed }) => ({ alignSelf: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}
           >
-            <LinearGradient colors={['#3D84FF', colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.startBtn}>
+            <View style={styles.startBtn}>
               <Text style={styles.startText}>
                 {doneCount === 0 ? t('home.start') : allDone ? t('home.allDone') : t('home.continue', { done: doneCount, total })}
               </Text>
               <Ionicons name="arrow-forward" size={19} color="#fff" />
-            </LinearGradient>
+            </View>
           </Pressable>
 
           <View style={styles.exSep} />
@@ -239,8 +239,8 @@ const styles = StyleSheet.create({
   celebrate: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E7F8EF', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, marginTop: 12 },
   celebrateText: { flexShrink: 1, color: '#0E7A4D', fontSize: 13, fontWeight: '600' },
   startBtn: {
-    height: 48, minWidth: 200, paddingHorizontal: 32, borderRadius: 24, marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 5,
+    ...ctaShadow, backgroundColor: colors.cta,
+    height: 48, minWidth: 200, paddingHorizontal: 32, borderRadius: 999, marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
   },
   startText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   exSep: { alignSelf: 'stretch', height: 1, backgroundColor: '#ECEFF5', marginTop: 22, marginBottom: 4 },

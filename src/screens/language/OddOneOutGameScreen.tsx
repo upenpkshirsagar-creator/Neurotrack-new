@@ -11,14 +11,16 @@ import { P } from '../pattern/palette';
 import { makeOddRounds, OddRound } from './content';
 import { useT } from '../../i18n';
 import type { RootProps } from '../../navigation/types';
+import { timeScale } from '../../data/settings';
 
-const Q_SECS = 10;
+const BASE_SECS = 10;
 const LAST_KEY = 'neurotrack:oddone:lastPerQ';
 export const ODD_COLOR = '#E04F8B';
 
 type Result = { score: number; correct: number; total: number; perQ: number; prev: number | null; bestStreak: number; delta: number | null; trend: number[] };
 
 export default function OddOneOutGameScreen({ navigation }: RootProps<'OddOneOutGame'>) {
+  const [Q_SECS] = useState(() => BASE_SECS * timeScale());
   const { t, lang } = useT();
   const ask = useConfirm();
   const [rounds, setRounds] = useState<OddRound[]>(() => makeOddRounds(lang));

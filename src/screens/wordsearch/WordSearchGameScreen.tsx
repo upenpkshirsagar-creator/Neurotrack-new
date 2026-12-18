@@ -12,8 +12,9 @@ import { P } from '../pattern/palette';
 import { makePuzzle, Puzzle, ROUNDS } from './words';
 import { useT } from '../../i18n';
 import type { RootProps } from '../../navigation/types';
+import { isRelaxed, timeScale } from '../../data/settings';
 
-const ROUND_SECS = 90;
+const BASE_SECS = 90;
 const LAST_KEY = 'neurotrack:wordsearch:lastPerWord';
 const COLORS = ['#FFC94D', '#7EE0C3', '#B9A8FF', '#8EC5FF', '#FFAFC5'];
 
@@ -23,6 +24,8 @@ type Result = { score: number; found: number; total: number; cleared: number; pe
 const fresh = () => ({ score: 0, found: 0, total: 0, cleared: 0, wordMs: [] as number[] });
 
 export default function WordSearchGameScreen({ navigation }: RootProps<'WordSearchGame'>) {
+  const [ROUND_SECS] = useState(() => BASE_SECS * timeScale());
+  const [relaxed] = useState(isRelaxed);
   const { t } = useT();
   const ask = useConfirm();
   const { width } = useWindowDimensions();
@@ -133,7 +136,7 @@ export default function WordSearchGameScreen({ navigation }: RootProps<'WordSear
     setFound(nf);
     buzz.ok();
     if (nf.length === puzzle.words.length) {
-      const bonus = left * 2;
+      const bonus = Math.round(left / timeScale()) * 2;
       s.score += bonus;
       s.cleared += 1;
       setLocked(true);
@@ -189,7 +192,7 @@ export default function WordSearchGameScreen({ navigation }: RootProps<'WordSear
     );
   }
 
-  const low = left <= 10;
+  const low = !relaxed && left <= 10;
 
   return (
     <Screen edges={['top', 'bottom']} style={{ paddingHorizontal: 16 }} padded={false}>

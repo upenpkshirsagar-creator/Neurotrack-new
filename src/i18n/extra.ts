@@ -2,6 +2,15 @@ import type { Dict } from './strings';
 
 // Strings added after the original dictionary: onboarding and training history.
 const en: Dict = {
+  "name.title": "What should we call you?",
+  "name.sub": "We'll use it to greet you. You can change it later in Profile.",
+  "name.ph": "Your first name",
+  "name.cta": "Continue",
+  "name.skip": "Skip for now",
+  "prof.editName": "Edit name",
+  "prof.save": "Save",
+  "set.relaxed": "Relaxed mode",
+  "set.relaxedSub": "Double time in timed games, no countdown pressure",
   "tut.skip": "Skip tutorial",
   "tut.howTo": "How to play",
   "tut.step": "Step {n} of {total}",
@@ -167,6 +176,15 @@ const en: Dict = {
 };
 
 const hi: Dict = {
+  "name.title": "हम आपको किस नाम से बुलाएँ?",
+  "name.sub": "हम इसी नाम से आपका स्वागत करेंगे। इसे बाद में प्रोफ़ाइल में बदल सकते हैं।",
+  "name.ph": "आपका पहला नाम",
+  "name.cta": "आगे बढ़ें",
+  "name.skip": "अभी नहीं",
+  "prof.editName": "नाम बदलें",
+  "prof.save": "सेव करें",
+  "set.relaxed": "आराम मोड",
+  "set.relaxedSub": "टाइम वाले खेलों में दोगुना समय, कोई जल्दबाज़ी नहीं",
   "tut.skip": "ट्यूटोरियल छोड़ें",
   "tut.howTo": "कैसे खेलें",
   "tut.step": "चरण {n} / {total}",
@@ -332,6 +350,15 @@ const hi: Dict = {
 };
 
 const mr: Dict = {
+  "name.title": "आम्ही तुम्हाला काय म्हणू?",
+  "name.sub": "याच नावाने आम्ही तुमचे स्वागत करू. नंतर प्रोफाइलमध्ये बदलू शकता.",
+  "name.ph": "तुमचे पहिले नाव",
+  "name.cta": "पुढे जा",
+  "name.skip": "आता नको",
+  "prof.editName": "नाव बदला",
+  "prof.save": "सेव्ह करा",
+  "set.relaxed": "आरामदायी मोड",
+  "set.relaxedSub": "वेळेच्या खेळांमध्ये दुप्पट वेळ, घाई नाही",
   "tut.skip": "ट्युटोरियल वगळा",
   "tut.howTo": "कसे खेळायचे",
   "tut.step": "पायरी {n} / {total}",

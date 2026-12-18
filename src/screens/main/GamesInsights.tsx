@@ -34,7 +34,7 @@ export default function GamesInsights({ stats, log, onOpen }: { stats: GameStats
               <View key={g.id} style={styles.skillRow}>
                 <Text style={styles.skillName}>{t(`skill.${g.skill}`)}</Text>
                 <View style={styles.track}><View style={[styles.fill, { width: `${s ?? 0}%`, backgroundColor: c }]} /></View>
-                <Text style={[styles.skillVal, { color: s == null ? '#98A2B3' : c }]}>{s ?? '–'}</Text>
+                <Text style={[styles.skillVal, { color: s == null ? '#667085' : c }]}>{s ?? '–'}</Text>
               </View>
             );
           })}
@@ -82,7 +82,7 @@ export default function GamesInsights({ stats, log, onOpen }: { stats: GameStats
                     ))}
                   </View>
                 )}
-                <Ionicons name="chevron-forward" size={18} color="#98A2B3" />
+                <Ionicons name="chevron-forward" size={18} color="#667085" />
               </Pressable>
             );
           })}

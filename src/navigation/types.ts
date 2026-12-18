@@ -20,6 +20,7 @@ export type RootStackParamList = {
   Otp: { phone: string };
   AllSet: undefined;
   Welcome: undefined;
+  Name: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Streak: undefined;
   MemoryTest: GameParams;

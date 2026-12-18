@@ -10,6 +10,7 @@ import { loadGameStats, recordSession } from '../../data/gameStats';
 import { P } from '../pattern/palette';
 import { useT } from '../../i18n';
 import type { RootProps } from '../../navigation/types';
+import { isRelaxed, timeScale } from '../../data/settings';
 
 type Level = { dir: 'asc' | 'desc'; count: number; min: number; max: number; near?: boolean; shuffle?: boolean };
 const LEVELS: Level[] = [
@@ -20,7 +21,7 @@ const LEVELS: Level[] = [
   { dir: 'asc', count: 16, min: 100, max: 999, near: true },
   { dir: 'desc', count: 16, min: 100, max: 999, near: true, shuffle: true },
 ];
-const ROUND_SECS = 30;
+const BASE_SECS = 30;
 const LAST_TILE_KEY = 'neurotrack:numberorder:lastTile';
 
 type Tile = { id: number; v: number };
@@ -51,6 +52,8 @@ function makeTiles(l: Level): Tile[] {
 const freshTotals = () => ({ score: 0, taps: 0, wrong: 0, cleared: 0, tileMs: [] as number[], start: Date.now() });
 
 export default function NumberOrderGameScreen({ navigation }: RootProps<'NumberOrderGame'>) {
+  const [ROUND_SECS] = useState(() => BASE_SECS * timeScale());
+  const [relaxed] = useState(isRelaxed);
   const { t } = useT();
   const ask = useConfirm();
   const [round, setRound] = useState(0);
@@ -169,7 +172,7 @@ export default function NumberOrderGameScreen({ navigation }: RootProps<'NumberO
     }
     if (nd.length === tiles.length) {
       locked.current = true;
-      const bonus = left * 3;
+      const bonus = Math.round(left / timeScale()) * 3;
       s.score += bonus;
       s.cleared += 1;
       buzz.win();
@@ -221,7 +224,7 @@ export default function NumberOrderGameScreen({ navigation }: RootProps<'NumberO
   }
 
   const asc = level.dir === 'asc';
-  const low = left <= 5;
+  const low = !relaxed && left <= 5;
 
   return (
     <Screen edges={['top', 'bottom']} style={{ paddingHorizontal: 16 }} padded={false}>

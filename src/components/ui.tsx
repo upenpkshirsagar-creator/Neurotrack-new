@@ -4,7 +4,7 @@ import {
   ActivityIndicator, Animated, Easing, Image, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, shadow } from '../theme';
+import { colors, ctaShadow, radius, shadow } from '../theme';
 import { img } from './illustrations';
 
 // ---------- Layout ----------
@@ -64,16 +64,17 @@ export function Button({
   disabled?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const filled = variant === 'primary' || variant === 'purple';
-  const bg = variant === 'primary' ? colors.primary : variant === 'purple' ? colors.purple : 'transparent';
-  const fg = filled ? '#fff' : colors.primary;
+  const bg = filled ? colors.cta : 'transparent';
+  const fg = filled ? '#fff' : colors.cta;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.btn,
+        filled && ctaShadow,
         { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
-        variant === 'outline' && { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: '#fff' },
+        variant === 'outline' && { borderWidth: 1.5, borderColor: colors.cta, backgroundColor: '#fff' },
         variant === 'ghost' && { height: 40 },
         style,
       ]}
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
   header: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 16, ...shadow },
-  btn: { height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  btn: { height: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   btnText: { fontSize: 16, fontWeight: '600' },
   pill: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border },
 });

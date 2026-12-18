@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   },
   answerOk: { borderColor: '#5CD3AE', borderStyle: 'solid', backgroundColor: '#F3FCF7' },
   answerBad: { borderColor: '#F97066', borderStyle: 'solid', backgroundColor: '#FFF7F7' },
-  placeholder: { color: '#98A2B3', fontSize: 15, alignSelf: 'center', marginTop: 30, width: '100%', textAlign: 'center' },
+  placeholder: { color: '#667085', fontSize: 15, alignSelf: 'center', marginTop: 30, width: '100%', textAlign: 'center' },
   placed: { backgroundColor: '#E8F0FF', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
   placedText: { fontSize: 18, fontWeight: '700', color: P.ink },
   okBadge: { position: 'absolute', top: -8, right: -8, width: 26, height: 26, borderRadius: 13, backgroundColor: '#13A889', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },

@@ -9,6 +9,7 @@ import { createMemorySession, MemoryResult, submitMemoryAnswers } from '../../da
 import { MEMORY_CONFIG, MemoryItem } from '../../data/mockData';
 import { useApp } from '../../state/AppContext';
 import type { RootProps } from '../../navigation/types';
+import { timeScale } from '../../data/settings';
 
 type Phase = 'memorize' | 'recall' | 'results';
 type TileState = 'correct' | 'incorrect' | 'selected' | undefined;
@@ -43,6 +44,7 @@ function MetaRow({ count }: { count: number }) {
 }
 
 export default function MemoryTestScreen({ navigation }: RootProps<'MemoryTest'>) {
+  const [scale] = useState(timeScale);
   const { addMemoryResult } = useApp();
   const ask = useConfirm();
   const [phase, setPhase] = useState<Phase>('memorize');
@@ -73,8 +75,8 @@ export default function MemoryTestScreen({ navigation }: RootProps<'MemoryTest'>
     setPhase('recall');
   };
 
-  const memLeft = useCountdown(MEMORY_CONFIG.memorizeSeconds, phase === 'memorize' && !!session, startRecall, round);
-  const recLeft = useCountdown(MEMORY_CONFIG.recallSeconds, phase === 'recall', submit, round);
+  const memLeft = useCountdown(MEMORY_CONFIG.memorizeSeconds * scale, phase === 'memorize' && !!session, startRecall, round);
+  const recLeft = useCountdown(MEMORY_CONFIG.recallSeconds * scale, phase === 'recall', submit, round);
 
   const quit = () => {
     if (phase === 'results') return navigation.goBack();
@@ -98,7 +100,7 @@ export default function MemoryTestScreen({ navigation }: RootProps<'MemoryTest'>
         onBack={quit}
         right={(
           <Pressable onPress={quit} hitSlop={10}>
-            <Text style={{ color: colors.danger, fontSize: 13 }}>Quit Test</Text>
+            <Text style={{ color: colors.danger, fontSize: 13 }}>Quit</Text>
           </Pressable>
         )}
       />

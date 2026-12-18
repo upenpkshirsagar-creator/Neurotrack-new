@@ -24,7 +24,7 @@ export default function ScoreTrend({ scores, color = '#5B4CFF', title }: { score
           const isLast = i === scores.length - 1;
           return (
             <View key={i} style={styles.col}>
-              <Text style={[styles.val, { color: isLast ? color : '#98A2B3' }]}>{s}</Text>
+              <Text style={[styles.val, { color: isLast ? color : '#667085' }]}>{s}</Text>
               <View style={[styles.bar, { height: Math.max(6, (s / max) * 64), backgroundColor: isLast ? color : `${color}33` }]} />
             </View>
           );

@@ -17,6 +17,7 @@ import PhoneScreen from '../screens/auth/PhoneScreen';
 import OtpScreen from '../screens/auth/OtpScreen';
 import AllSetScreen from '../screens/auth/AllSetScreen';
 import WelcomeScreen from '../screens/auth/WelcomeScreen';
+import NameScreen from '../screens/onboarding/NameScreen';
 import HomeScreen from '../screens/main/HomeScreen';
 import InsightsScreen from '../screens/main/InsightsScreen';
 import GamesScreen from '../screens/main/GamesScreen';
@@ -92,7 +93,7 @@ function MainTabs() {
         headerShown: false,
         animation: 'shift',
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: '#98A2B3',
+        tabBarInactiveTintColor: '#667085',
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: 2 },
         tabBarStyle: { borderTopColor: '#EEF0F4', minHeight: 64, paddingTop: 6 },
         tabBarIcon: ({ color, focused }) => <TabIcon name={route.name} color={color} focused={focused} />,
@@ -123,6 +124,7 @@ export default function RootNavigator() {
       <Stack.Screen name="Otp" component={OtpScreen} />
       <Stack.Screen name="AllSet" component={AllSetScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen name="Welcome" component={WelcomeScreen} />
+      <Stack.Screen name="Name" component={NameScreen} />
       <Stack.Screen name="Main" component={MainTabs} options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="Streak" component={StreakScreen} />
       <Stack.Screen name="GameDetail" component={GameDetailScreen} />

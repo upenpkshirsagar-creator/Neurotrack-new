@@ -406,7 +406,7 @@ export default function GameTutorial({ id, onDone, onExit }: { id: TutorialId; o
 
       {finished ? (
         <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
-          <Button title={t('tut.start')} variant="purple" arrow onPress={onDone} style={{ backgroundColor: P.indigo }} />
+          <Button title={t('tut.start')} variant="purple" arrow onPress={onDone} />
         </View>
       ) : (
         <View style={styles.bubbleRow}>
@@ -443,9 +443,9 @@ const styles = StyleSheet.create({
   cellText: { fontWeight: '800', color: INK },
   check: { position: 'absolute', top: -5, right: -5, width: 20, height: 20, borderRadius: 10, backgroundColor: '#13A889', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   bigCard: { ...shadow, width: 230, height: 140, borderRadius: 24, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  now: { fontSize: 11, color: '#98A2B3', fontWeight: '700', letterSpacing: 1, marginTop: 10 },
+  now: { fontSize: 11, color: '#667085', fontWeight: '700', letterSpacing: 1, marginTop: 10 },
   slot: { width: 64, height: 72, borderRadius: 14, backgroundColor: '#F1FBF8', borderWidth: 1.5, borderColor: '#14B39A', alignItems: 'center', justifyContent: 'center' },
-  ago: { fontSize: 10, color: '#98A2B3', marginTop: 4 },
+  ago: { fontSize: 10, color: '#667085', marginTop: 4 },
   options: { flexDirection: 'row', gap: 12, marginTop: 26, alignSelf: 'stretch' },
   option: { ...shadow, height: 56, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#E4E7F0', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   optionOk: { borderColor: '#22C55E', backgroundColor: '#EFFBF3' },

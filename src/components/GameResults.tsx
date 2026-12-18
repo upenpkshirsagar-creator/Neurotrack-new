@@ -75,7 +75,7 @@ export default function GameResults({
         <ScoreTrend scores={trend} title={t('c.yourProgress')} />
       </FadeIn>
       <FadeIn delay={400}>
-        <Button title={t('c.playAgain')} variant="purple" onPress={onAgain} style={{ backgroundColor: P.indigo, marginTop: 16, height: 56, borderRadius: 16 }} />
+        <Button title={t('c.playAgain')} variant="purple" onPress={onAgain} style={{ marginTop: 16, height: 56 }} />
         <Pressable onPress={onBack} style={({ pressed }) => [styles.ghost, pressed && { opacity: 0.8 }]}>
           <Text style={[styles.ghostText, { color: P.indigo }]}>{t('c.backToGames')}</Text>
         </Pressable>

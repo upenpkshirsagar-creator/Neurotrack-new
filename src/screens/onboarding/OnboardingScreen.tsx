@@ -251,7 +251,7 @@ const SLIDES = [
 
 export default function OnboardingScreen({ navigation }: RootProps<'Onboarding'>) {
   const { t } = useT();
-  const { continueAsGuest, completeOnboarding } = useApp();
+  const { completeOnboarding } = useApp();
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [footerH, setFooterH] = useState(180);
@@ -269,10 +269,7 @@ export default function OnboardingScreen({ navigation }: RootProps<'Onboarding'>
     if (i !== index) setIndex(i);
   };
 
-  const start = () => {
-    continueAsGuest();
-    navigation.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'Home' } }] });
-  };
+  const start = () => navigation.navigate('Name');
 
   const next = () => (last ? start() : goTo(index + 1));
 
@@ -356,7 +353,7 @@ export default function OnboardingScreen({ navigation }: RootProps<'Onboarding'>
       </View>
 
       <SafeAreaView edges={['bottom']} style={styles.footer} onLayout={(e) => setFooterH(e.nativeEvent.layout.height)}>
-        <Button title={t(SLIDES[index].cta)} variant="purple" arrow onPress={next} style={{ backgroundColor: P.indigo, alignSelf: 'stretch' }} />
+        <Button title={t(SLIDES[index].cta)} variant="purple" arrow onPress={next} style={{ alignSelf: 'stretch' }} />
         <View style={styles.signRow}>
           <Text style={styles.signText}>{t('ob.have')} </Text>
           <Pressable onPress={signIn} hitSlop={8}>
@@ -404,26 +401,26 @@ const styles = StyleSheet.create({
   signRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 14 },
   signText: { color: SUB, fontSize: 14 },
   signLink: { color: P.indigo, fontSize: 14, fontWeight: '700' },
-  terms: { color: '#98A2B3', fontSize: 11, textAlign: 'center', marginTop: 10, lineHeight: 15 },
-  cardKicker: { fontSize: 10, fontWeight: '700', color: '#98A2B3', letterSpacing: 1 },
+  terms: { color: '#667085', fontSize: 11, textAlign: 'center', marginTop: 10, lineHeight: 15 },
+  cardKicker: { fontSize: 10, fontWeight: '700', color: '#667085', letterSpacing: 1 },
   bpiCard: { ...card, width: 264, borderRadius: 22, padding: 16 },
   bpiNum: { fontSize: 34, fontWeight: '800', color: INK, letterSpacing: -1, minWidth: 70 },
   upChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E7F8EF', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, marginLeft: 10 },
   upText: { color: '#0E9F63', fontSize: 11, fontWeight: '700' },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4, marginTop: 2 },
-  dayTxt: { fontSize: 10, color: '#98A2B3', width: 14, textAlign: 'center' },
+  dayTxt: { fontSize: 10, color: '#667085', width: 14, textAlign: 'center' },
   chipFloat: { ...card, position: 'absolute', flexDirection: 'row', alignItems: 'center', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
   chipFloatText: { fontSize: 12, fontWeight: '700', color: INK },
   trophy: { ...card, position: 'absolute', width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF7DB' },
   goalCard: { ...card, position: 'absolute', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
-  goalLabel: { fontSize: 10, color: '#98A2B3', fontWeight: '600' },
+  goalLabel: { fontSize: 10, color: '#667085', fontWeight: '600' },
   goalVal: { fontSize: 13, color: INK, fontWeight: '800', marginTop: 1 },
   goalDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#E5E1FA' },
   freePill: { position: 'absolute', bottom: -22, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
   freeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   profileCard: { ...card, width: 270, borderRadius: 22, padding: 16 },
   profileTitle: { fontSize: 14, fontWeight: '800', color: INK },
-  profileSub: { fontSize: 11, color: '#98A2B3', marginTop: 1 },
+  profileSub: { fontSize: 11, color: '#667085', marginTop: 1 },
   barLabel: { fontSize: 12, color: '#475467', fontWeight: '600' },
   barVal: { fontSize: 12, color: INK, fontWeight: '800' },
   barTrack: { height: 7, borderRadius: 4, backgroundColor: '#F0F1F7', marginTop: 4, overflow: 'hidden' },

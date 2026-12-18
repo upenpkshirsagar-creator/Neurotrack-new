@@ -227,7 +227,7 @@ export default function GamesScreen({ navigation }: TabProps<'Test'>) {
                       <Text style={styles.cardTitle}>{t(`game.${g.id}.title`)}</Text>
                       <Text style={styles.cardDesc} numberOfLines={2}>{t(`game.${g.id}.desc`)}</Text>
                       {!s ? (
-                        <View style={styles.newTag}><Text style={[styles.newText, { color: colors.primary }]}>{t('games.new')}</Text></View>
+                        g.isNew ? <View style={styles.newTag}><Text style={[styles.newText, { color: colors.cta }]}>{t('games.new')}</Text></View> : null
                       ) : (
                         <View style={styles.metaRow}>
                           <Ionicons name="trophy" size={12} color="#F5A400" />
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   cardDesc: { fontSize: 13, lineHeight: 18, color: '#667085', marginTop: 4 },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
   meta: { fontSize: 12, color: '#475467', fontWeight: '500' },
-  newTag: { alignSelf: 'flex-start', backgroundColor: '#E8F0FF', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, marginTop: 6 },
+  newTag: { alignSelf: 'flex-start', backgroundColor: '#EEEBFF', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, marginTop: 6 },
   newText: { fontSize: 11, fontWeight: '700' },
   summary: { backgroundColor: '#fff', borderRadius: 16, padding: 14, ...cardShadow },
   sumRow: { flexDirection: 'row', alignItems: 'center' },
