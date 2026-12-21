@@ -7,6 +7,8 @@ import { img } from '../../components/illustrations';
 import { useConfirm } from '../../components/confirm';
 import { SPEECH_METRICS, SPEECH_QUESTIONS } from '../../data/mockData';
 import { analyzeSpeech, SpeechAnswer } from '../../data/api';
+import { NoSpeechError } from '../../data/ai';
+import { useT } from '../../i18n';
 import { useApp } from '../../state/AppContext';
 import { colors, radius, type } from '../../theme';
 import type { RootProps } from '../../navigation/types';
@@ -46,6 +48,7 @@ function Waveform({ levels, active }: { levels: number[]; active: boolean }) {
 export default function SpeechTestScreen({ navigation }: RootProps<'SpeechTest'>) {
   const { addSpeechResult } = useApp();
   const ask = useConfirm();
+  const { t, lang } = useT();
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const recState = useAudioRecorderState(recorder, 100);
   const [phase, setPhase] = useState<Phase>('ready');
@@ -117,7 +120,17 @@ export default function SpeechTestScreen({ navigation }: RootProps<'SpeechTest'>
     setPhase('analyzing');
     setAnalyzed(0);
     const id = setInterval(() => setAnalyzed((a) => Math.min(SPEECH_METRICS.length, a + 1)), 450);
-    const [res] = await Promise.all([analyzeSpeech(answers.current), new Promise((r) => setTimeout(r, 450 * (SPEECH_METRICS.length + 1)))]);
+    let res;
+    try {
+      [res] = await Promise.all([analyzeSpeech(answers.current, lang), new Promise((r) => setTimeout(r, 450 * (SPEECH_METRICS.length + 1)))]);
+    } catch (e) {
+      clearInterval(id);
+      if (!(e instanceof NoSpeechError)) throw e;
+      // Nothing usable was recorded: don't save a misleading score, let the user retry.
+      ask({ title: t('ai.noSpeechTitle'), message: t('ai.noSpeechMsg'), confirmText: t('ai.tryAgain'), cancelText: t('prof.cancel') },
+        () => navigation.replace('SpeechTest'), () => navigation.goBack());
+      return;
+    }
     clearInterval(id);
     addSpeechResult(res);
     navigation.replace('SpeechResults', { resultId: res.id });

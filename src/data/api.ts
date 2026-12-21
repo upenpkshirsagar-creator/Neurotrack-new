@@ -1,4 +1,5 @@
-import { MEMORY_CONFIG, MEMORY_POOL, MemoryItem, SEED_DOMAIN_SCORES, SEED_HISTORY, SPEECH_METRICS } from './mockData';
+import { MEMORY_CONFIG, MEMORY_POOL, MemoryItem, SEED_DOMAIN_SCORES, SEED_HISTORY, SPEECH_METRICS, SPEECH_QUESTIONS } from './mockData';
+import { aiActive, AiLang, analyzeSpeechWithAi, NoSpeechError, SpeechAiResult } from './ai';
 
 /** Mock API layer. Swap these for real network calls later. */
 
@@ -13,6 +14,11 @@ export type SpeechAnswer = { questionId: string; durationMs: number; uri?: strin
 
 export type SpeechResult = {
   id: string; date: string; answers: SpeechAnswer[]; metrics: Record<string, number>; score: number;
+  /** 'ai' when scored by the AI server; missing on older saved results, which were simulated. */
+  source?: 'ai' | 'simulated';
+  /** True when AI scoring was on but the server couldn't be reached, so this result is an estimate. */
+  aiError?: boolean;
+  ai?: Pick<SpeechAiResult, 'feedback' | 'answers' | 'wpm'>;
 };
 
 export type Domain = { key: string; label: string; score: number; color: string; icon: string; tintSoft: string };
@@ -73,8 +79,25 @@ export async function submitMemoryAnswers(
   };
 }
 
-export async function analyzeSpeech(answers: SpeechAnswer[]): Promise<SpeechResult> {
-  await delay(300);
+export async function analyzeSpeech(answers: SpeechAnswer[], lang: AiLang = 'en'): Promise<SpeechResult> {
+  const base = { id: `s_${Date.now()}`, date: new Date().toISOString(), answers };
+  const recorded = answers.filter((a): a is SpeechAnswer & { uri: string } => !!a.uri);
+  let aiError = false;
+  if (aiActive() && recorded.length > 0) {
+    try {
+      const prompt = (id: string) => SPEECH_QUESTIONS.find((q) => q.id === id)?.prompt ?? id;
+      const r = await analyzeSpeechWithAi(recorded.map((a) => ({ ...a, prompt: prompt(a.questionId) })), lang);
+      return { ...base, metrics: r.metrics, score: r.score, source: 'ai', ai: { feedback: r.feedback, answers: r.answers, wpm: r.wpm } };
+    } catch (e) {
+      if (e instanceof NoSpeechError) throw e;
+      aiError = true; // network or server problem: fall back to the on-device estimate below
+    }
+  }
+  return { ...base, ...simulateSpeech(answers), source: 'simulated', aiError };
+}
+
+/** Rough on-device estimate from answer length only, used without the AI server. */
+function simulateSpeech(answers: SpeechAnswer[]) {
   const avgSec = answers.reduce((s, a) => s + a.durationMs, 0) / Math.max(1, answers.length) / 1000;
   const base = Math.min(95, 50 + avgSec * 1.2);
   const metrics: Record<string, number> = {};
@@ -82,8 +105,7 @@ export async function analyzeSpeech(answers: SpeechAnswer[]): Promise<SpeechResu
     metrics[m] = Math.round(Math.max(30, Math.min(98, base + ((i * 37) % 11) - 5)));
   });
   const vals = Object.values(metrics);
-  const score = Math.round(vals.reduce((s, v) => s + v, 0) / vals.length);
-  return { id: `s_${Date.now()}`, date: new Date().toISOString(), answers, metrics, score };
+  return { metrics, score: Math.round(vals.reduce((s, v) => s + v, 0) / vals.length) };
 }
 
 export function computeInsights(memory: MemoryResult[], speech: SpeechResult[]): Insights | null {

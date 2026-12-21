@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /** Device-level preferences that games read synchronously (cached after the first load). */
 const KEY = 'neurotrack:settings';
-type Settings = { relaxed: boolean };
-let cache: Settings = { relaxed: false };
+/** `aiConsent`: null until the user has been asked whether recordings may be sent for AI analysis. */
+type Settings = { relaxed: boolean; aiConsent: boolean | null };
+let cache: Settings = { relaxed: false, aiConsent: null };
 
 export async function loadSettings(): Promise<Settings> {
   try {
@@ -19,6 +20,15 @@ export function isRelaxed() {
 
 export async function setRelaxed(relaxed: boolean) {
   cache = { ...cache, relaxed };
+  await AsyncStorage.setItem(KEY, JSON.stringify(cache)).catch(() => {});
+}
+
+export function aiConsent() {
+  return cache.aiConsent;
+}
+
+export async function setAiConsent(aiConsent: boolean) {
+  cache = { ...cache, aiConsent };
   await AsyncStorage.setItem(KEY, JSON.stringify(cache)).catch(() => {});
 }
 

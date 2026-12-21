@@ -3,15 +3,15 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, type } from '../theme';
 
 export type ConfirmOptions = { title: string; message?: string; confirmText?: string; cancelText?: string; destructive?: boolean };
-type Ask = (opts: ConfirmOptions, onConfirm: () => void) => void;
+type Ask = (opts: ConfirmOptions, onConfirm: () => void, onCancel?: () => void) => void;
 
 const Ctx = createContext<Ask>(() => {});
 
 /** In-app confirm dialog (works the same on web, Android and iOS). */
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
-  const [req, setReq] = useState<{ opts: ConfirmOptions; onConfirm: () => void } | null>(null);
-  const ask = useCallback<Ask>((opts, onConfirm) => setReq({ opts, onConfirm }), []);
-  const close = () => setReq(null);
+  const [req, setReq] = useState<{ opts: ConfirmOptions; onConfirm: () => void; onCancel?: () => void } | null>(null);
+  const ask = useCallback<Ask>((opts, onConfirm, onCancel) => setReq({ opts, onConfirm, onCancel }), []);
+  const close = () => { const fn = req?.onCancel; setReq(null); fn?.(); };
   return (
     <Ctx.Provider value={ask}>
       {children}

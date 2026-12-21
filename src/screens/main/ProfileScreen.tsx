@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { Button, FadeIn } from '../../components/ui';
-import { isRelaxed, setRelaxed } from '../../data/settings';
+import { aiConsent, isRelaxed, setAiConsent, setRelaxed } from '../../data/settings';
+import { aiConfigured } from '../../data/ai';
 import BrainMark from '../../components/BrainMark';
 import { img } from '../../components/illustrations';
 import { useConfirm } from '../../components/confirm';
@@ -60,6 +61,8 @@ export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
   const [relaxed, setRelaxedState] = useState(isRelaxed);
   const [editing, setEditing] = useState<string | null>(null);
   const toggleRelaxed = (v: boolean) => { setRelaxedState(v); setRelaxed(v); };
+  const [ai, setAiState] = useState(() => aiConsent() === true);
+  const toggleAi = (v: boolean) => { setAiState(v); setAiConsent(v); };
   const saveName = () => { if (editing?.trim()) setName(editing); setEditing(null); };
   const { t, lang, setLang } = useT();
   const ask = useConfirm();
@@ -193,6 +196,24 @@ export default function ProfileScreen({ navigation }: TabProps<'Profile'>) {
                 accessibilityLabel={t('set.relaxed')}
               />
             </View>
+            {aiConfigured && (
+              <View style={[styles.row, styles.rowDivider]}>
+                <View style={[styles.rowIcon, { backgroundColor: colors.purpleSoft }]}>
+                  <Ionicons name="sparkles-outline" size={18} color={colors.purple} />
+                </View>
+                <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
+                  <Text style={styles.rowLabel}>{t('ai.setting')}</Text>
+                  <Text style={styles.rowSub}>{t('ai.settingSub')}</Text>
+                </View>
+                <Switch
+                  value={ai}
+                  onValueChange={toggleAi}
+                  trackColor={{ false: '#D0D5DD', true: colors.purple }}
+                  thumbColor="#fff"
+                  accessibilityLabel={t('ai.setting')}
+                />
+              </View>
+            )}
             <Row icon="school-outline" tint="#0E9C84" soft="#DDF6F0" label={t('prof.tutorials')} sub={t('prof.tutorialsSub')} onPress={replayTutorials} last />
           </Section>
         </FadeIn>

@@ -3,6 +3,10 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { getRecordingPermissionsAsync } from 'expo-audio';
 import { Button, Header, Screen } from '../../components/ui';
+import { useConfirm } from '../../components/confirm';
+import { aiConfigured } from '../../data/ai';
+import { aiConsent, setAiConsent } from '../../data/settings';
+import { useT } from '../../i18n';
 import { img } from '../../components/illustrations';
 import { colors, radius, type } from '../../theme';
 import type { RootProps } from '../../navigation/types';
@@ -10,13 +14,24 @@ import type { RootProps } from '../../navigation/types';
 const POINTS = ['Takes about 2 minutes', 'No right or wrong answers', 'We analyze speaking patterns'];
 
 export default function SpeechIntroScreen({ navigation }: RootProps<'SpeechIntro'>) {
-  const begin = async () => {
+  const ask = useConfirm();
+  const { t } = useT();
+  const start = async () => {
     try {
       const p = await getRecordingPermissionsAsync();
       navigation.navigate(p.granted ? 'SpeechTest' : 'MicPermission');
     } catch {
       navigation.navigate('MicPermission');
     }
+  };
+  // Ask once, before any recording is made, whether it may be sent for AI analysis.
+  const begin = () => {
+    if (!aiConfigured || aiConsent() !== null) return start();
+    ask(
+      { title: t('ai.consentTitle'), message: t('ai.consentMsg'), confirmText: t('ai.allow'), cancelText: t('ai.notNow') },
+      () => { setAiConsent(true); start(); },
+      () => { setAiConsent(false); start(); },
+    );
   };
   return (
     <Screen bg="#fff">

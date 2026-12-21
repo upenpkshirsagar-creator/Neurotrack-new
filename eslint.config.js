@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    ignores: ['dist/*', 'server/*'],
   },
   {
     // The app does not use the React Compiler. These compiler-oriented rules flag the

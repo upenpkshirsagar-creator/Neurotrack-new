@@ -8,8 +8,12 @@ import { colors, radius, type } from '../../theme';
 import { rate } from '../../data/api';
 import { GAMES } from '../../data/games';
 import { GameStats, loadGameStats, loadPlayLog, PlayLogEntry } from '../../data/gameStats';
-import { useApp } from '../../state/AppContext';
+import { firstName, useApp } from '../../state/AppContext';
 import { useT } from '../../i18n';
+import { useConfirm } from '../../components/confirm';
+import { aiConfigured, AiLang } from '../../data/ai';
+import { AiInsightsState, useAiInsights } from '../../data/aiInsights';
+import { aiConsent, setAiConsent } from '../../data/settings';
 import GamesInsights from './GamesInsights';
 import type { TabProps } from '../../navigation/types';
 
@@ -46,17 +50,29 @@ function BarChart({ values, labels }: { values: number[]; labels: string[] }) {
 }
 
 export default function InsightsScreen({ navigation }: TabProps<'Insights'>) {
-  const { insights } = useApp();
-  const { t } = useT();
+  const { insights, user, memoryResults, speechResults } = useApp();
+  const { t, lang } = useT();
+  const ask = useConfirm();
   const [tab, setTab] = useState<(typeof TABS)[number]>('Overview');
   const [stats, setStats] = useState<GameStats>({});
   const [log, setLog] = useState<PlayLogEntry[]>([]);
   const [tipsOpen, setTipsOpen] = useState(false);
 
+  // Re-read on focus too: AI can be switched on or off in Profile.
+  const [aiOn, setAiOn] = useState(() => aiConsent() === true);
+  const [loaded, setLoaded] = useState(false);
   useFocusEffect(useCallback(() => {
-    loadGameStats().then(setStats);
-    loadPlayLog().then(setLog);
+    Promise.all([loadGameStats(), loadPlayLog()]).then(([st, lg]) => { setStats(st); setLog(lg); setLoaded(true); });
+    setAiOn(aiConsent() === true);
   }, []));
+  // Wait for game stats so the summary is written once, from complete data.
+  const ai = useAiInsights({ enabled: aiOn && loaded, lang: lang as AiLang, name: firstName(user), memory: memoryResults, speech: speechResults, stats, log });
+  const turnOnAi = () => ask(
+    { title: t('ai.consentTitle'), message: t('ai.consentMsg'), confirmText: t('ai.allow'), cancelText: t('ai.notNow') },
+    () => { setAiConsent(true); setAiOn(true); },
+    () => { setAiConsent(false); },
+  );
+  const aiCard = <AiCard ai={ai} offer={aiConfigured && aiConsent() === null} onTurnOn={turnOnAi} />;
 
   const hasGames = Object.keys(stats).length > 0;
   const openGame = (id: string) => {
@@ -101,6 +117,7 @@ export default function InsightsScreen({ navigation }: TabProps<'Insights'>) {
           </Card>
         ) : (
           <>
+            {aiCard}
             {games}
             <Card style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center' }}>
               <Ionicons name="lock-closed-outline" size={24} color={colors.memory} />
@@ -135,6 +152,8 @@ export default function InsightsScreen({ navigation }: TabProps<'Insights'>) {
           );
         })}
       </View>
+
+      {aiCard}
 
       <Card style={{ marginTop: 16 }}>
         <Text style={type.h3}>Overall Cognitive Score</Text>
@@ -187,7 +206,7 @@ export default function InsightsScreen({ navigation }: TabProps<'Insights'>) {
         </View>
         {tipsOpen && (
           <View style={{ marginTop: 12, gap: 8 }}>
-            {TIPS.map((tip) => (
+            {(ai.data?.tips.length ? ai.data.tips : TIPS).map((tip) => (
               <View key={tip} style={{ flexDirection: 'row' }}>
                 <Ionicons name="bulb-outline" size={14} color={colors.success} style={{ marginTop: 2 }} />
                 <Text style={[type.small, { marginLeft: 8, flex: 1, color: colors.textSecondary }]}>{tip}</Text>
@@ -197,6 +216,51 @@ export default function InsightsScreen({ navigation }: TabProps<'Insights'>) {
         )}
       </View>
     </Screen>
+  );
+}
+
+/** AI-written summary; an opt-in offer when AI hasn't been asked about yet; nothing when off. */
+function AiCard({ ai, offer, onTurnOn }: { ai: AiInsightsState; offer: boolean; onTurnOn: () => void }) {
+  const { t } = useT();
+  if (offer) {
+    return (
+      <Card style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center' }}>
+        <Ionicons name="sparkles-outline" size={24} color={colors.purple} />
+        <Text style={[type.body, { flex: 1, marginHorizontal: 12, color: colors.text }]}>{t('ins.aiCta')}</Text>
+        <Pressable onPress={onTurnOn} style={[styles.tipsBtn, { borderColor: colors.purple }]} accessibilityRole="button">
+          <Text style={{ color: colors.purple, fontWeight: '600', fontSize: 13 }}>{t('ins.aiTurnOn')}</Text>
+        </Pressable>
+      </Card>
+    );
+  }
+  if (!ai.data) {
+    return ai.loading ? (
+      <Card style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center' }}>
+        <Ionicons name="sparkles-outline" size={20} color={colors.purple} />
+        <Text style={[type.small, { marginLeft: 10 }]}>{t('ins.aiLoading')}</Text>
+      </Card>
+    ) : null;
+  }
+  const d = ai.data;
+  return (
+    <Card style={{ marginTop: 16, backgroundColor: colors.purpleSoft, borderColor: colors.purpleSoft }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Ionicons name="sparkles" size={18} color={colors.purple} />
+        <Text style={[type.h3, { marginLeft: 8, flex: 1 }]}>{d.headline}</Text>
+      </View>
+      <Text style={[type.body, { marginTop: 8, color: colors.text }]}>{d.summary}</Text>
+      {d.highlights.map((h) => (
+        <View key={h} style={{ flexDirection: 'row', marginTop: 8 }}>
+          <Ionicons name="trending-up" size={16} color={colors.success} style={{ marginTop: 2 }} />
+          <Text style={[type.small, { flex: 1, marginLeft: 8, color: colors.textSecondary }]}>{h}</Text>
+        </View>
+      ))}
+      <View style={{ marginTop: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 12 }}>
+        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.purple }}>{t('ins.aiFocus')}</Text>
+        <Text style={[type.small, { marginTop: 4, color: colors.text }]}>{d.focus}</Text>
+      </View>
+      <Text style={[type.tiny, { marginTop: 10 }]}>{ai.loading ? t('ins.aiLoading') : t('ins.aiNote')}</Text>
+    </Card>
   );
 }
 
