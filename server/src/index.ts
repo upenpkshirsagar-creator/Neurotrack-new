@@ -88,6 +88,11 @@ app.onError((err, c) => {
     console.error(`${c.req.path}: Claude API ${err.status}: ${err.message}`);
     return c.json({ error: 'claude_api_error', status: err.status ?? null, message: err.message.slice(0, 300) }, 502);
   }
+  // Client-side SDK errors, such as a missing key ("Could not resolve authentication method").
+  if (err instanceof Anthropic.AnthropicError) {
+    console.error(`${c.req.path}: Claude SDK: ${err.message}`);
+    return c.json({ error: 'claude_setup_error', message: err.message.slice(0, 300) }, 502);
+  }
   // Log the failure but never the request body: it can hold health-related data.
   console.error(`${c.req.method} ${c.req.path} failed:`, err instanceof Error ? err.message : err);
   return c.json({ error: 'server_error' }, 500);
