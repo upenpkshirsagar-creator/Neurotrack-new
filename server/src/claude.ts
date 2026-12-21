@@ -3,7 +3,8 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import type * as z from 'zod/v4';
 
 // Reads ANTHROPIC_API_KEY from the environment. Never ship this key inside the app.
-const client = new Anthropic();
+// Trimmed because a pasted key often picks up a trailing space or line break.
+const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY?.trim() || undefined });
 
 export const MODEL = 'claude-opus-5-5';
 

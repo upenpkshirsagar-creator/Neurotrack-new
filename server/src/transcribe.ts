@@ -12,7 +12,7 @@ type ScribeItem = { text: string; type: 'word' | 'spacing' | 'audio_event'; star
  * what let us measure speaking speed and pauses objectively instead of guessing.
  */
 export async function transcribe(audio: Blob, filename: string, lang: Lang): Promise<Transcript> {
-  const key = process.env.ELEVENLABS_API_KEY;
+  const key = process.env.ELEVENLABS_API_KEY?.trim();
   if (!key) throw new AiError('Speech-to-text is not configured on the server (ELEVENLABS_API_KEY).', 503);
 
   const form = new FormData();
