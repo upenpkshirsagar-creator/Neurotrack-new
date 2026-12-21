@@ -100,7 +100,19 @@ app.onError((err, c) => {
 
 export default app;
 
+/** Startup check of the Claude key's shape, for the host's logs. Never prints the key. */
+function describeKey(raw: string | undefined) {
+  if (!raw) return 'ANTHROPIC_API_KEY is not set';
+  const k = raw.trim();
+  const kind = k.startsWith('sk-ant-api') ? 'API key' : k.startsWith('sk-ant-admin') ? 'ADMIN key (cannot call Claude, create a normal API key)'
+    : k.startsWith('sk-ant-oat') ? 'claude.ai login token (not an API key)' : k.startsWith('sk-') ? 'NOT a Claude key (another provider?)' : 'unrecognised value';
+  const extra = [raw !== k && 'has spaces or line breaks around it', /["']/.test(k) && 'contains quotes'].filter(Boolean);
+  return `ANTHROPIC_API_KEY: ${kind}, ${k.length} characters${extra.length ? `, ${extra.join(', ')}` : ''}`;
+}
+
 if (import.meta.main) {
+  console.log(describeKey(process.env.ANTHROPIC_API_KEY));
+  if (process.env.ANTHROPIC_AUTH_TOKEN) console.log('Note: ANTHROPIC_AUTH_TOKEN is set; remove it, the server uses ANTHROPIC_API_KEY.');
   const port = Number(process.env.PORT ?? 8787);
   serve({ fetch: app.fetch, port }, () => console.log(`NeuroTrack AI server on http://localhost:${port}`));
 }
