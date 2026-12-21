@@ -1,0 +1,22 @@
+# Render Blueprint for the NeuroTrack AI server (server/).
+# In Render: New > Blueprint > pick this repo. You'll be asked for the values marked sync: false.
+services:
+  - type: web
+    name: neurotrack-ai
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.22.0"
+      # Secret keys: enter them in Render, never in the repo or the app.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      # Must match EXPO_PUBLIC_AI_APP_TOKEN in the app build.
+      - key: APP_CLIENT_TOKEN
+        sync: false
