@@ -3,6 +3,7 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import { Hono, type Context, type Next } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
+import Anthropic from '@anthropic-ai/sdk';
 import * as z from 'zod/v4';
 import { AiError, type Lang } from './claude.ts';
 import { InsightsRequest, writeInsights } from './insights.ts';
@@ -81,6 +82,12 @@ app.post('/v1/insights', requireApp, rateLimit(30, 60 * 60_000), bodyLimit({ max
 
 app.onError((err, c) => {
   if (err instanceof AiError) return c.json({ error: err.message }, err.status as 422 | 502 | 503);
+  // Claude API errors (bad key, no credit, invalid request): pass the reason on so the
+  // problem can be seen without server logs. These messages never contain the key.
+  if (err instanceof Anthropic.APIError) {
+    console.error(`${c.req.path}: Claude API ${err.status}: ${err.message}`);
+    return c.json({ error: 'claude_api_error', status: err.status ?? null, message: err.message.slice(0, 300) }, 502);
+  }
   // Log the failure but never the request body: it can hold health-related data.
   console.error(`${c.req.method} ${c.req.path} failed:`, err instanceof Error ? err.message : err);
   return c.json({ error: 'server_error' }, 500);
