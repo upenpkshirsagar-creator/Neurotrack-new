@@ -27,7 +27,11 @@ export async function transcribe(audio: Blob, filename: string, lang: Lang): Pro
     headers: { 'xi-api-key': key },
     body: form,
   });
-  if (!res.ok) throw new AiError(`Speech-to-text failed (${res.status}).`);
+  if (!res.ok) {
+    // ElevenLabs explains failures (bad key, missing speech_to_text permission, no credits) in `detail`.
+    const detail = await res.json().then((b) => b?.detail?.message ?? b?.detail?.status ?? JSON.stringify(b?.detail ?? '')).catch(() => '');
+    throw new AiError(`Speech-to-text failed (${res.status})${detail ? `: ${String(detail).slice(0, 200)}` : '.'}`);
+  }
 
   const data = (await res.json()) as { text?: string; words?: ScribeItem[] };
   const words = (data.words ?? [])
